@@ -3875,10 +3875,11 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.001',
       keywords: 'Typography, Typeface, Lato, Aleo, Book, Sans Serif, Serif',
       desc: 'Membuat tipografi pengenalan dua typeface, yaitu Lato dan Aleo, yang memiliki karakteristik berbeda melalui gaya sans serif dan serif. Perancangan ini berfokus pada eksplorasi bentuk huruf, ukuran teks, serta pengaturan komposisi dan tata letak untuk menampilkan keunikan masing-masing typeface dalam satu kesatuan visual yang menarik dan harmonis.',
+      image: 'assets/image/project/tipografi.jpeg',
       slides: [
         {
           type: 'image',
-          src: 'assets/image/project/tipografi.jpg',
+          src: 'assets/image/project/tipografi.jpeg',
           alt: 'Tipografi Lato & Aleo Poster',
           subtitle: 'Perkenalan Tipografi Lato & Aleo'
         },
@@ -3898,16 +3899,17 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.002',
       keywords: 'Typography, Typeface, Layout, Book, Redesign, Editorial',
       desc: 'Membuat perancangan ulang desain buku The Science of Spice dalam 10 halaman dengan memperhatikan penyusunan tata letak, hierarki informasi, tipografi, pemilihan warna, serta penggunaan elemen visual. Perancangan ini bertujuan untuk menghadirkan tampilan buku yang lebih menarik, terstruktur, dan memudahkan pembaca dalam memahami informasi yang disajikan.',
+      image: 'assets/image/project/spice.jpeg',
       slides: [
         {
           type: 'image',
-          src: 'assets/image/project/spice.jpg',
+          src: 'assets/image/project/spice.jpeg',
           alt: 'The Science of Spice Cover',
           subtitle: 'Redesain Buku The Science of Spice'
         },
         {
           type: 'video',
-          src: 'assets/image/spice/spice.mov',
+          src: 'assets/image/spice/spice.mp4',
           subtitle: 'Video Preview The Science of Spice',
           desc: 'Menampilkan hasil akhir perancangan ulang buku The Science of Spice melalui video yang memperlihatkan keseluruhan tampilan buku, mulai dari sampul hingga isi halaman. Video ini memberikan gambaran mengenai penerapan tata letak, tipografi, warna, dan elemen visual dalam desain buku.'
         },
@@ -3927,10 +3929,11 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.003',
       keywords: 'Logo, Rebranding, Identity, Hotel Borobudur, Corporate',
       desc: 'Membuat perancangan ulang logo Hotel Borobudur dengan tetap mempertahankan identitas dan karakter khas hotel melalui pengembangan bentuk, pemilihan tipografi, serta penyusunan elemen visual. Perancangan ini bertujuan untuk menghadirkan tampilan logo yang lebih modern dan elegan tanpa menghilangkan nilai historis serta kesan ikonik yang dimiliki hotel.',
+      image: 'assets/image/project/borobudur.jpg',
       slides: [
         {
           type: 'image',
-          src: 'assets/image/project/borobudur.png',
+          src: 'assets/image/project/borobudur.jpg',
           alt: 'Logo Hotel Borobudur',
           subtitle: 'Rebranding Logo Hotel Borobudur'
         },
@@ -3985,6 +3988,7 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.004',
       keywords: 'Typography, Typeface, Lato, Aleo, Book, Sans Serif, Serif',
       desc: 'Perancangan kemasan produk vegetable leather sebagai bagian dari proyek kolaborasi bersama mahasiswa Teknologi Pangan. Perancangan ini mencakup pengembangan konsep visual, pemilihan warna, tipografi, serta elemen grafis yang disesuaikan dengan karakteristik produk agar kemasan terlihat menarik sekaligus mampu menyampaikan informasi produk dengan jelas.',
+      image: 'assets/image/project/grenzy.png',
       slides: [
         {
           type: 'image',
@@ -4097,16 +4101,17 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.005',
       keywords: 'Brochure, Trifold, Print Design, Layout, Graphic Design',
       desc: 'Membuat desain brosur trifold sebagai media penyampaian informasi dengan menyusun konten, mengatur tata letak, memilih tipografi, serta memadukan elemen visual agar informasi tersampaikan dengan jelas dan menarik.',
+      image: 'assets/image/project/brosurdepan.jpeg',
       slides: [
         {
           type: 'image',
-          src: 'assets/image/project/brosurdepan.jpg',
+          src: 'assets/image/project/brosurdepan.jpeg',
           alt: 'Brosur Trifold Bagian Depan',
           subtitle: 'Pembuatan Brosur Trifold (Tampak Depan)'
         },
         {
           type: 'image',
-          src: 'assets/image/project/brosurbelakang.jpg',
+          src: 'assets/image/project/brosurbelakang.jpeg',
           alt: 'Brosur Trifold Bagian Belakang',
           subtitle: 'Pembuatan Brosur Trifold (Tampak Belakang)'
         }
@@ -4118,12 +4123,12 @@ document.addEventListener('DOMContentLoaded', () => {
       no: 'No.006',
       keywords: 'Perspective Drawing, 1 Point Perspective, Interior, Library, Hand Drawing',
       desc: 'Tugas Ujian Praktik SMA (UPRAK) berupa menggambar perspektif satu titik hilang dengan objek interior perpustakaan. Dalam pengerjaannya, memperhatikan bentuk, proporsi, komposisi, serta kedalaman ruang untuk menciptakan kesan ruang yang realistis.',
-      image: 'assets/image/project/perspektifsatutitik.jpg',
+      image: 'assets/image/project/perspektifsatutitik.jpeg',
       tools: ['Manual Drawing', 'Pensil'],
       slides: [
         {
           type: 'image',
-          src: 'assets/image/project/perspektifsatutitik.jpg',
+          src: 'assets/image/project/perspektifsatutitik.jpeg',
           alt: 'Perspektif 1 Titik',
           subtitle: 'Menggambar Perspektif Satu Titik Hilang'
         }
@@ -4268,6 +4273,14 @@ document.addEventListener('DOMContentLoaded', () => {
             title="${safeTitle}">
           </iframe>
         `;
+        const iframeEl = flipbookIframeContainer.querySelector('.flipbook-iframe');
+        if (iframeEl) {
+          iframeEl.addEventListener('load', () => {
+            try {
+              iframeEl.focus();
+            } catch (_) { }
+          });
+        }
       } else if (slide.type === 'video' && slide.src) {
         flipbookIframeContainer.innerHTML = `
           <video
@@ -4420,6 +4433,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('keydown', (e) => {
     if (!flipbookDialog || (!flipbookDialog.open && !flipbookDialog.hasAttribute('open'))) return;
+    // When viewing a flipbook, allow keyboard arrow keys to turn pages inside the digital book
+    if (flipbookDialog.classList.contains('is-flipbook-slide')) {
+      const iframe = flipbookDialog.querySelector('.flipbook-iframe');
+      if (iframe && document.activeElement !== iframe) {
+        try {
+          iframe.focus();
+        } catch (_) {}
+      }
+      return;
+    }
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       renderSlide(currentProjectIndex, currentSlideIndex + 1);

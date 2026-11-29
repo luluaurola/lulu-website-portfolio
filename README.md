@@ -75,12 +75,12 @@ Here, you will find a curated collection of my design works—spanning from typo
 
 | Project Showcase | Editorial & Books |
 | :---: | :---: |
-| <img src="assets/image/project/grenzy.png" alt="Grenzy Branding" width="360" /> | <img src="assets/image/project/borobudur.png" alt="Buku Cerita Borobudur" width="360" /> |
+| <img src="assets/image/project/grenzy.png" alt="Grenzy Branding" width="360" /> | <img src="assets/image/project/borobudur.jpg" alt="Buku Cerita Borobudur" width="360" /> |
 | *Brand Identity & Packaging* | *Editorial Layout & Illustration* |
 
 | Typography Studies | Packaging & 3D |
 | :---: | :---: |
-| <img src="assets/image/project/tipografi.jpg" alt="Lato & Aleo Typography" width="360" /> | <img src="assets/image/project/spice.jpg" alt="Spice Packaging Design" width="360" /> |
+| <img src="assets/image/project/tipografi.jpeg" alt="Lato & Aleo Typography" width="360" /> | <img src="assets/image/project/spice.jpeg" alt="Spice Packaging Design" width="360" /> |
 | *Typography Exploration* | *Packaging Concept* |
 
 </div>

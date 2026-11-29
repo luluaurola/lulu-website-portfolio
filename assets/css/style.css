@@ -398,7 +398,11 @@ body {
   }
 
   .nav-menu.open {
-    max-height: 500px;
+    max-height: calc(100dvh - var(--nav-height));
+    max-height: calc(100vh - var(--nav-height));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     opacity: 1;
     pointer-events: auto;
   }
@@ -1263,6 +1267,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
   margin-bottom: 0.85rem;
 }
 
@@ -1272,6 +1278,7 @@ body {
   font-weight: 400;
   color: #0f294a;
   letter-spacing: 0.01em;
+  min-width: 0;
   transition: color var(--transition-smooth);
 }
 
@@ -5265,6 +5272,19 @@ body.memory-dialog-open {
     padding: 0.75rem 0.85rem 0.85rem;
   }
 
+  .puzzle-level-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .puzzle-level-btn {
+    font-size: 0.78rem;
+    padding: 0.28rem 0.65rem;
+  }
+
   .puzzle-board-wrapper {
     max-width: 100%;
   }
@@ -8279,6 +8299,119 @@ body.memory-dialog-open {
     animation: none !important;
   }
 
+  /* Susun & Rakit - Jigsaw Puzzle Mobile Optimization */
+  .hobby-card-puzzle {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .puzzle-invite-box {
+    padding: 0.75rem clamp(0.6rem, 2.5vw, 1rem);
+    margin-bottom: 10px;
+    border-radius: 14px;
+  }
+
+  .puzzle-invite-title {
+    font-size: clamp(1.1rem, 3.8vw, 1.3rem);
+    margin-bottom: 0.2rem;
+  }
+
+  .puzzle-invite-text {
+    font-size: clamp(0.82rem, 2.5vw, 0.88rem);
+    line-height: 1.42;
+  }
+
+  .puzzle-game-area {
+    padding: 0.85rem clamp(0.55rem, 2.5vw, 0.85rem) 0.95rem;
+    border-radius: 18px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .puzzle-level-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(0.25rem, 1.2vw, 0.45rem);
+    width: 100%;
+    margin-bottom: 0.55rem;
+  }
+
+  .puzzle-level-btn {
+    font-size: clamp(0.72rem, 2.2vw, 0.82rem);
+    padding: 0.28rem clamp(0.45rem, 1.8vw, 0.75rem);
+    white-space: nowrap;
+    border-radius: 9999px;
+  }
+
+  .puzzle-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    max-width: 320px;
+    padding: 0.32rem clamp(0.25rem, 1.5vw, 0.55rem);
+    gap: clamp(2px, 1vw, 4px);
+    margin-bottom: 0.65rem;
+    box-sizing: border-box;
+    border-radius: 12px;
+  }
+
+  .puzzle-stat-item {
+    min-width: 0;
+  }
+
+  .puzzle-stat-label {
+    font-size: clamp(0.6rem, 1.8vw, 0.68rem);
+    letter-spacing: 0.02em;
+  }
+
+  .puzzle-stat-value,
+  .puzzle-stat-best-val {
+    font-size: clamp(0.78rem, 2.4vw, 0.96rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .puzzle-board-wrapper {
+    width: 100%;
+    margin: 0 auto 0.65rem;
+  }
+
+  .puzzle-board {
+    aspect-ratio: 744 / 1039;
+    height: clamp(210px, 58vw, 290px);
+    max-width: 100%;
+    width: auto;
+    border-radius: 12px;
+  }
+
+  .puzzle-action-bar {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.35rem, 1.5vw, 0.65rem);
+    width: 100%;
+    max-width: 300px;
+    margin-top: 0.25rem;
+  }
+
+  .puzzle-action-btn {
+    flex: 1;
+    height: 40px;
+    font-size: clamp(0.78rem, 2.4vw, 0.9rem);
+    padding: 0 clamp(0.45rem, 2vw, 0.85rem);
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+
+  .puzzle-win-card {
+    max-width: 280px;
+    width: 100%;
+    padding: 1.2rem 1rem;
+    border-radius: 16px;
+  }
+
   /* 6. Mobile Memory Game & Leaderboard Layout */
   .memory-unified-layout {
     grid-template-columns: 1fr;
@@ -8848,6 +8981,22 @@ body.memory-dialog-open {
   .hobby-text {
     font-size: 0.88rem;
     line-height: 1.5;
+  }
+
+  .hobby-btn-row .btn-hobby-action,
+  .hobby-btn-row .btn-hobby-restart {
+    height: 46px;
+    font-size: clamp(0.92rem, 3.2vw, 1.05rem);
+    padding: 0 clamp(0.45rem, 2vw, 0.85rem);
+  }
+
+  .puzzle-game-area {
+    padding: 0.75rem clamp(0.45rem, 2vw, 0.65rem) 0.85rem;
+    border-radius: 16px;
+  }
+
+  .puzzle-board {
+    height: clamp(190px, 55vw, 260px);
   }
 
   /* Contact <= 480px */
@@ -9899,6 +10048,10 @@ body.memory-dialog-open {
 
 /* --- Ultra-compact mobile screens (<= 360px) --- */
 @media (max-width: 360px) {
+  .content-wrapper {
+    padding: 0 0.65rem;
+  }
+
   .hero-section {
     min-height: calc(100vh - var(--nav-height));
     min-height: calc(100svh - var(--nav-height));
@@ -9909,16 +10062,16 @@ body.memory-dialog-open {
   }
 
   .hero-title {
-    font-size: 1.85rem;
+    font-size: clamp(1.75rem, 8vw, 1.95rem);
     text-align: center;
     margin: 0 auto 0.75rem;
   }
 
   .hero-description {
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     line-height: 1.5;
     margin: 0 auto 1.25rem;
-    max-width: 290px;
+    max-width: 100%;
     text-align: center;
   }
 
@@ -9930,56 +10083,156 @@ body.memory-dialog-open {
   }
 
   .avatar-backdrop {
-    width: 200px;
-    height: 200px;
+    width: 180px;
+    height: 180px;
   }
 
   .avatar-img {
-    height: 175px;
+    height: 155px;
   }
 
   .hero-visual {
-    height: 275px;
+    height: 250px;
     margin: 1.2rem auto 0;
+    max-width: 270px;
     position: relative;
     overflow: visible;
   }
 
   .companion-oshawott {
-    width: 98px;
-    left: -49px;
-    top: -49px;
-    transform: translateY(-130px) scale(0.9) !important;
+    width: 86px;
+    left: -43px;
+    top: -43px;
+    transform: translateY(-115px) scale(0.85) !important;
     opacity: 1 !important;
   }
 
   .companion-pikachu {
-    width: 98px;
-    left: -49px;
-    top: -49px;
-    transform: translate(-76px, -16px) scale(0.9) rotate(-12deg) !important;
+    width: 86px;
+    left: -43px;
+    top: -43px;
+    transform: translate(-66px, -14px) scale(0.85) rotate(-12deg) !important;
     opacity: 1 !important;
   }
 
   .companion-snorlax {
-    width: 98px;
-    left: -49px;
-    top: -49px;
-    transform: translate(76px, -16px) scale(0.9) rotate(12deg) !important;
+    width: 86px;
+    left: -43px;
+    top: -43px;
+    transform: translate(66px, -14px) scale(0.85) rotate(12deg) !important;
     opacity: 1 !important;
   }
 
   .hero-speech-bubble {
-    --bubble-bottom: 26px;
+    --bubble-bottom: 24px;
     bottom: var(--bubble-bottom);
     top: auto;
-    right: 6px;
-    font-size: 0.725rem;
+    right: 4px;
+    font-size: 0.7rem;
     padding: 0;
   }
 
   .hero-speech-text {
-    padding: 0.3rem 0.65rem;
+    padding: 0.28rem 0.6rem;
+  }
+
+  /* About <= 360px */
+  .about-card {
+    padding: 1.35rem 0.85rem;
+    border-radius: 16px;
+  }
+
+  .about-title {
+    font-size: 1.75rem;
+  }
+
+  .about-text {
+    font-size: 0.88rem;
+  }
+
+  .about-image-wrapper {
+    max-width: 200px;
+    border-radius: 16px;
+  }
+
+  /* Headings <= 360px */
+  .project-heading,
+  .skills-heading,
+  .hobbies-heading,
+  .contact-heading {
+    font-size: 1.85rem;
+    margin-bottom: 1.35rem;
+  }
+
+  /* Projects <= 360px */
+  .project-card-wrapper,
+  .project-card {
+    flex: 0 0 85%;
+    width: 85%;
+    min-width: 215px;
+    max-width: 255px;
+  }
+
+  .project-card {
+    padding: 0.95rem 0.85rem;
+    border-width: 4.5px;
+    border-radius: 16px;
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+  }
+
+  .card-badge {
+    font-size: 0.72rem;
+    padding: 0.22rem 0.7rem;
+  }
+
+  .card-desc-box {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.6rem;
+    min-height: 2.1rem;
+  }
+
+  /* Skills <= 360px */
+  .skill-card {
+    padding: 0.8rem 0.85rem;
+    gap: 0.7rem;
+    border-radius: 14px;
+  }
+
+  .skill-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .skill-title {
+    font-size: 1.02rem;
+  }
+
+  .skill-desc {
+    font-size: 0.78rem;
+  }
+
+  /* Hobbies Card 1 <= 360px */
+  .hobby-card {
+    padding: 1.1rem 0.75rem;
+    border-radius: 16px;
+  }
+
+  .hobby-btn-row {
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .hobby-btn-row .btn-hobby-action,
+  .hobby-btn-row .btn-hobby-restart {
+    width: 100%;
+    height: 44px;
+    font-size: 0.96rem;
   }
 
   .card-pack-grid {
@@ -9988,6 +10241,117 @@ body.memory-dialog-open {
 
   .big-mystery-card {
     min-width: 68px;
+  }
+
+  /* Susun & Rakit <= 360px */
+  .puzzle-game-area {
+    padding: 0.65rem 0.45rem 0.75rem;
+    border-radius: 14px;
+  }
+
+  .puzzle-level-bar {
+    gap: 0.22rem;
+  }
+
+  .puzzle-level-btn {
+    font-size: 0.68rem;
+    padding: 0.22rem 0.42rem;
+  }
+
+  .puzzle-stats-bar {
+    padding: 0.25rem 0.35rem;
+    gap: 2px;
+    border-radius: 10px;
+  }
+
+  .puzzle-stat-label {
+    font-size: 0.56rem;
+  }
+
+  .puzzle-stat-value,
+  .puzzle-stat-best-val {
+    font-size: 0.76rem;
+  }
+
+  .puzzle-board {
+    height: clamp(175px, 52vw, 205px);
+  }
+
+  .puzzle-action-btn {
+    height: 38px;
+    font-size: 0.78rem;
+    padding: 0 0.45rem;
+  }
+
+  /* Memory Game <= 360px */
+  .memory-game-card {
+    padding: 1rem 0.6rem;
+    border-radius: 18px;
+  }
+
+  .memory-stats-grid {
+    gap: 4px;
+  }
+
+  .stat-box-label {
+    font-size: 0.65rem;
+  }
+
+  .stat-box-val {
+    font-size: 0.82rem;
+  }
+
+  .stat-best-box {
+    padding: 0.35rem 0.55rem;
+  }
+
+  .stat-best-title {
+    font-size: 0.68rem;
+  }
+
+  .stat-best-score {
+    font-size: 0.76rem;
+  }
+
+  .memory-board-grid {
+    gap: 3px;
+  }
+
+  .btn-memory-bottom-action {
+    height: 42px;
+    min-height: 42px;
+    font-size: 0.9rem;
+  }
+
+  .leaderboard-table {
+    min-width: 100%;
+    font-size: 0.76rem;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 0.35rem 0.18rem;
+  }
+
+  .td-name .player-name {
+    max-width: 78px;
+    font-size: 0.76rem;
+  }
+
+  /* Contact <= 360px */
+  .contact-card {
+    padding: 1.25rem 0.8rem;
+    border-width: 4.5px;
+    border-radius: 16px;
+  }
+
+  .topic-pill {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .contact-socials {
+    max-width: 100%;
   }
 }
 
@@ -10769,7 +11133,68 @@ body.memory-dialog-open {
     border-radius: 12px;
   }
 
+  /* Susun & Rakit Landscape Optimization */
+  .hobby-card-puzzle {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 
+  .puzzle-game-area {
+    padding: 0.6rem 0.75rem 0.75rem;
+    border-radius: 16px;
+    margin-top: 0;
+  }
+
+  .puzzle-level-bar {
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .puzzle-level-btn {
+    font-size: 0.78rem;
+    padding: 0.22rem 0.65rem;
+  }
+
+  .puzzle-stats-bar {
+    max-width: 290px;
+    padding: 0.25rem 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .puzzle-stat-label {
+    font-size: 0.62rem;
+  }
+
+  .puzzle-stat-value,
+  .puzzle-stat-best-val {
+    font-size: 0.85rem;
+  }
+
+  .puzzle-board-wrapper {
+    margin: 0 auto 0.45rem;
+  }
+
+  .puzzle-board {
+    height: auto;
+    max-height: clamp(160px, 42vh, 210px);
+    aspect-ratio: 744 / 1039;
+    width: auto;
+    border-radius: 10px;
+  }
+
+  .puzzle-action-bar {
+    max-width: 290px;
+    margin-top: 0.25rem;
+    gap: 0.5rem;
+  }
+
+  .puzzle-action-btn {
+    height: 36px;
+    font-size: 0.82rem;
+    padding: 0 0.65rem;
+    border-radius: 10px;
+  }
 
   .hobbies-cards-display {
     padding: 2rem 1rem;
@@ -11206,8 +11631,10 @@ body.flipbook-open {
   padding: 0;
   background-color: #ffffff;
   width: min(92vw, 820px);
+  min-width: min(92vw, 820px);
   max-width: min(92vw, 820px);
   height: min(90vh, 840px);
+  min-height: min(90vh, 840px);
   max-height: min(90vh, 840px);
   box-shadow: 0 10px 28px rgba(143, 194, 252, 0.25), 0 24px 60px rgba(15, 41, 74, 0.35);
   overflow: hidden;
@@ -11300,26 +11727,13 @@ body.flipbook-open {
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
-  margin-bottom: clamp(0.25rem, 0.7vh, 0.5rem);
+  height: clamp(34px, 4.2vh, 40px);
+  min-height: clamp(34px, 4.2vh, 40px);
+  max-height: clamp(34px, 4.2vh, 40px);
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
   border-bottom: none;
   padding-bottom: 0;
-}
-
-/* Flipbook viewer elevation: optimize top headroom on flipbook slides */
-.flipbook-dialog.is-flipbook-slide .flipbook-dialog-header {
-  margin-bottom: clamp(0.2rem, 0.5vh, 0.35rem);
-}
-
-.flipbook-dialog.is-flipbook-slide .flipbook-thumb-frame {
-  margin-bottom: clamp(0.25rem, 0.6vh, 0.4rem);
-}
-
-.flipbook-dialog.is-flipbook-slide .flipbook-nav-controls {
-  margin-bottom: clamp(0.2rem, 0.5vh, 0.35rem);
-}
-
-.flipbook-dialog.is-flipbook-slide .flipbook-dialog-subtitle {
-  margin-bottom: clamp(0.2rem, 0.5vh, 0.35rem);
+  box-sizing: border-box;
 }
 
 .flipbook-dialog-title {
@@ -11330,6 +11744,9 @@ body.flipbook-open {
   letter-spacing: 0.01em;
   line-height: 1.15;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .flipbook-dialog-title {
@@ -11415,11 +11832,12 @@ body.flipbook-open {
   min-height: 0;
   background-color: #edf2f7;
   border-radius: 16px;
-  margin-bottom: clamp(0.35rem, 0.9vh, 0.65rem);
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
 }
 
 [data-theme="dark"] .flipbook-thumb-frame {
@@ -11448,6 +11866,39 @@ body.flipbook-open {
   border: none;
   display: block;
   border-radius: 16px;
+}
+
+/* ==========================================================================
+   Flipso Digital Book Viewer Optimization
+   - Hide Flipso bottom toolbar (previous/next arrows, page counter, sound button, watermark)
+   - Enlarge the digital book display using the freed-up vertical space
+   - Preserve 100% original aspect ratio and perfect vertical & horizontal centering
+   - Retain full page-turning interactivity and left/right stage navigation arrows
+   ========================================================================== */
+
+.flipbook-dialog.is-flipbook-slide .flipbook-thumb-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.flipbook-dialog.is-flipbook-slide .flipbook-iframe-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  border-radius: 16px;
+}
+
+.flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 94px);
+  border: none;
+  display: block;
+  border-radius: 16px;
+  pointer-events: auto;
 }
 
 .flipbook-slide-img {
@@ -11515,16 +11966,16 @@ body.flipbook-open {
   align-items: center;
   flex-shrink: 0;
   gap: clamp(0.75rem, 1.5vw, 1.25rem);
-  margin-bottom: clamp(0.35rem, 0.8vh, 0.6rem);
-  height: clamp(34px, 4.2vh, 42px);
-  min-height: clamp(34px, 4.2vh, 42px);
-  max-height: clamp(34px, 4.2vh, 42px);
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
+  height: clamp(34px, 4.2vh, 40px);
+  min-height: clamp(34px, 4.2vh, 40px);
+  max-height: clamp(34px, 4.2vh, 40px);
   box-sizing: border-box;
 }
 
 .flipbook-nav-btn {
-  width: clamp(34px, 4.2vh, 42px);
-  height: clamp(34px, 4.2vh, 42px);
+  width: clamp(34px, 4.2vh, 40px);
+  height: clamp(34px, 4.2vh, 40px);
   border-radius: 50%;
   background-color: #ffffff;
   border: 2px solid #8fc2fc;
@@ -11613,15 +12064,18 @@ body.flipbook-open {
   flex-shrink: 0;
   padding: clamp(0.35rem, 0.7vh, 0.45rem) clamp(0.6rem, 1.5vw, 0.9rem);
   font-size: clamp(0.8rem, 1.35vh, 0.9rem);
-  margin-bottom: clamp(0.3rem, 0.7vh, 0.5rem);
-  height: 2.35rem;
-  min-height: 2.35rem;
-  max-height: 2.35rem;
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
+  height: clamp(32px, 3.8vh, 38px);
+  min-height: clamp(32px, 3.8vh, 38px);
+  max-height: clamp(32px, 3.8vh, 38px);
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .flipbook-dialog-subtitle {
@@ -11644,10 +12098,10 @@ body.flipbook-open {
   font-size: clamp(0.82rem, 1.3vh, 0.9rem);
   line-height: 1.48;
   color: #0f294a;
-  margin: 0 0 clamp(0.25rem, 0.5vh, 0.4rem) 0;
-  height: auto;
-  min-height: 0;
-  max-height: clamp(68px, 8.5vh, 80px);
+  margin: 0 0 clamp(0.2rem, 0.5vh, 0.35rem) 0;
+  height: clamp(66px, 8.2vh, 78px);
+  min-height: clamp(66px, 8.2vh, 78px);
+  max-height: clamp(66px, 8.2vh, 78px);
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -11679,10 +12133,10 @@ body.flipbook-open {
 
 .flipbook-fallback-wrapper {
   flex-shrink: 0;
-  margin: clamp(0.12rem, 0.25vh, 0.2rem) 0 clamp(0.35rem, 0.7vh, 0.5rem) 0;
-  height: 1.35rem;
-  min-height: 1.35rem;
-  max-height: 1.35rem;
+  margin: clamp(0.12rem, 0.25vh, 0.2rem) 0 clamp(0.25rem, 0.5vh, 0.35rem) 0;
+  height: clamp(20px, 2.4vh, 24px);
+  min-height: clamp(20px, 2.4vh, 24px);
+  max-height: clamp(20px, 2.4vh, 24px);
   line-height: 1.35;
   text-align: left;
   box-sizing: border-box;
@@ -11693,12 +12147,9 @@ body.flipbook-open {
 .flipbook-fallback-wrapper.is-hidden,
 .flipbook-fallback-wrapper.is-removed,
 .flipbook-dialog:not(.is-flipbook-slide) .flipbook-fallback-wrapper {
-  display: none !important;
-  margin: 0 !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 0 !important;
-  padding: 0 !important;
+  display: flex !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
   pointer-events: none !important;
 }
 
@@ -11905,8 +12356,10 @@ body.flipbook-open {
 @media (max-width: 767px) {
   .flipbook-dialog {
     width: min(94vw, 820px);
+    min-width: min(94vw, 820px);
     max-width: min(94vw, 820px);
     height: min(92vh, 840px);
+    min-height: min(92vh, 840px);
     max-height: min(92vh, 840px);
     margin: auto;
     border-width: 5px;
@@ -11917,17 +12370,25 @@ body.flipbook-open {
   .flipbook-dialog-content {
     padding: clamp(0.6rem, 1.5vh, 0.95rem) clamp(0.75rem, 2vw, 1.1rem);
     height: 100%;
+    min-height: 100%;
     max-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
   }
 
   .flipbook-dialog-header {
-    margin-bottom: clamp(0.25rem, 0.8vh, 0.5rem);
+    height: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    margin-bottom: clamp(0.2rem, 0.6vh, 0.35rem);
+    box-sizing: border-box;
   }
 
   .flipbook-dialog-title {
     font-size: clamp(1.1rem, 2vh, 1.25rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .flipbook-close-btn,
@@ -11945,7 +12406,7 @@ body.flipbook-open {
     min-height: 160px;
     height: auto;
     border-radius: 14px;
-    margin-bottom: clamp(0.25rem, 0.8vh, 0.5rem);
+    margin-bottom: clamp(0.2rem, 0.6vh, 0.35rem);
   }
 
   .flipbook-iframe {
@@ -11953,7 +12414,7 @@ body.flipbook-open {
   }
 
   .flipbook-nav-controls {
-    margin-bottom: clamp(0.25rem, 0.8vh, 0.5rem);
+    margin-bottom: clamp(0.2rem, 0.6vh, 0.35rem);
     gap: 0.75rem;
     height: 32px;
     min-height: 32px;
@@ -11974,7 +12435,7 @@ body.flipbook-open {
   .flipbook-dialog-subtitle {
     font-size: 0.82rem;
     padding: 0.35rem 0.75rem;
-    margin-bottom: clamp(0.25rem, 0.8vh, 0.5rem);
+    margin-bottom: clamp(0.2rem, 0.6vh, 0.35rem);
     height: 2.2rem;
     min-height: 2.2rem;
     max-height: 2.2rem;
@@ -11982,21 +12443,24 @@ body.flipbook-open {
     display: flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .flipbook-dialog-desc {
     font-size: 0.84rem;
     line-height: 1.42;
     margin-bottom: clamp(0.18rem, 0.4vh, 0.3rem);
-    height: auto;
-    min-height: 0;
+    height: 74px;
+    min-height: 74px;
     max-height: 74px;
     overflow-y: auto;
     box-sizing: border-box;
   }
 
   .flipbook-fallback-wrapper {
-    margin: clamp(0.1rem, 0.2vh, 0.18rem) 0 clamp(0.3rem, 0.6vh, 0.45rem) 0;
+    margin: clamp(0.1rem, 0.2vh, 0.18rem) 0 clamp(0.2rem, 0.4vh, 0.3rem) 0;
     height: 1.3rem;
     min-height: 1.3rem;
     max-height: 1.3rem;
@@ -12013,13 +12477,14 @@ body.flipbook-open {
     height: 1.4rem;
     min-height: 1.4rem;
     max-height: 1.4rem;
-    margin-top: auto;
+    margin-top: 0;
   }
 }
 
 @media (max-height: 600px) {
   .flipbook-dialog {
     height: 96vh;
+    min-height: 96vh;
     max-height: 96vh;
     border-width: 4px;
     border-radius: 18px;
@@ -12029,17 +12494,25 @@ body.flipbook-open {
   .flipbook-dialog-content {
     padding: 0.45rem 0.85rem;
     height: 100%;
+    min-height: 100%;
     max-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
   }
 
   .flipbook-dialog-header {
-    margin-bottom: 0.25rem;
+    height: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    margin-bottom: 0.2rem;
+    box-sizing: border-box;
   }
 
   .flipbook-dialog-title {
     font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .flipbook-close-btn,
@@ -12055,11 +12528,16 @@ body.flipbook-open {
     flex: 1 1 0;
     min-height: 120px;
     height: auto;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+    top: -16px;
+    height: calc(100% + 86px);
   }
 
   .flipbook-nav-controls {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
     gap: 0.6rem;
     height: 28px;
     min-height: 28px;
@@ -12079,7 +12557,7 @@ body.flipbook-open {
   .flipbook-dialog-subtitle {
     font-size: 0.76rem;
     padding: 0.22rem 0.65rem;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
     height: 2rem;
     min-height: 2rem;
     max-height: 2rem;
@@ -12087,21 +12565,24 @@ body.flipbook-open {
     display: flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .flipbook-dialog-desc {
     font-size: 0.8rem;
     line-height: 1.35;
     margin-bottom: 0.18rem;
-    height: auto;
-    min-height: 0;
+    height: 56px;
+    min-height: 56px;
     max-height: 56px;
     overflow-y: auto;
     box-sizing: border-box;
   }
 
   .flipbook-fallback-wrapper {
-    margin: 0.08rem 0 0.25rem 0;
+    margin: 0.08rem 0 0.2rem 0;
     height: 1.25rem;
     min-height: 1.25rem;
     max-height: 1.25rem;
@@ -12118,6 +12599,297 @@ body.flipbook-open {
     height: 1.35rem;
     min-height: 1.35rem;
     max-height: 1.35rem;
-    margin-top: auto;
+    margin-top: 0;
+  }
+}
+
+/* ==========================================================================
+   ENHANCED MOBILE & TABLET RESPONSIVENESS (100% ADDITIVE - ZERO DESKTOP CHANGES)
+   Breakpoints: 1024px (Tablet Land), 960px (Nav), 768px (Tablet Port), 480px (Mobile), 360px (Small Mobile)
+   ========================================================================== */
+
+/* --- TABLET & BELOW (<= 1024px) --- */
+@media (max-width: 1024px) {
+  /* Prevent horizontal scroll and maintain container bounds */
+  html, body {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Safe container fluid spacing */
+  .content-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: clamp(1rem, 3vw, 1.75rem) !important;
+    padding-right: clamp(1rem, 3vw, 1.75rem) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Responsive media elements */
+  img, video, iframe {
+    max-width: 100% !important;
+    height: auto;
+  }
+
+  /* About section responsive balancing */
+  .about-container {
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+}
+
+/* --- NAVBAR HAMBURGER MENU (<= 960px) --- */
+@media (max-width: 960px) {
+  /* Minimum 44x44px touch target for hamburger toggle button */
+  .mobile-toggle {
+    display: flex !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Mobile menu links touch target */
+  .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+
+/* --- MOBILE & TABLET PORTRAIT (<= 768px) --- */
+@media (max-width: 768px) {
+  /* Multi-column grid/flex layouts convert to 1-column with logical order */
+  .about-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 1.75rem !important;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  .contact-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2rem !important;
+  }
+
+  .contact-info,
+  .contact-card-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Typography: scaled fluidly with clamp() so no zooming is needed */
+  .hero-title {
+    font-size: clamp(2rem, 7vw, 2.85rem) !important;
+    line-height: 1.18 !important;
+  }
+
+  .hero-description {
+    font-size: clamp(0.95rem, 3vw, 1.08rem) !important;
+    line-height: 1.6 !important;
+  }
+
+  .section-title,
+  .about-title,
+  .project-heading,
+  .skills-heading,
+  .hobbies-heading,
+  .contact-heading {
+    font-size: clamp(1.85rem, 6vw, 2.4rem) !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Form Inputs: Minimum 16px font-size to prevent iOS Safari auto-zoom on focus */
+  .form-input,
+  .form-textarea,
+  .contact-input,
+  .contact-textarea,
+  .leaderboard-player-input,
+  .topic-custom-input,
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+  }
+
+  .form-textarea,
+  .contact-textarea,
+  textarea {
+    min-height: 100px !important;
+  }
+
+  /* Touch Targets: minimum 44px height for interactive buttons & links */
+  .btn-explore,
+  .btn-play-memory,
+  .btn-send-submit,
+  .btn-submit-score,
+  .puzzle-btn-again,
+  .btn-hobby-action,
+  .btn-hobby-restart,
+  .btn-memory-bottom-action,
+  .card-nav-btn {
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+  }
+
+  .topic-pill {
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.35rem 0.85rem !important;
+  }
+
+  /* Table & wide containers: internal horizontal scroll without breaking viewport */
+  .leaderboard-table-wrap,
+  .table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+  }
+
+  /* Card padding and edge spacing */
+  .about-card,
+  .contact-card,
+  .memory-game-card,
+  .puzzle-game-area,
+  .hobby-card {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+}
+
+/* --- SMALL TO MEDIUM MOBILE (<= 480px) --- */
+@media (max-width: 480px) {
+  .content-wrapper {
+    padding-left: clamp(0.75rem, 3.5vw, 1.15rem) !important;
+    padding-right: clamp(0.75rem, 3.5vw, 1.15rem) !important;
+  }
+
+  .hero-section {
+    padding: 1.5rem 0 !important;
+    gap: 1.25rem !important;
+  }
+
+  /* Hero visual companion positioning without horizontal overflow */
+  .hero-visual {
+    max-width: 290px !important;
+    height: 270px !important;
+  }
+
+  /* Project cards sizing */
+  .project-card-wrapper,
+  .project-card {
+    min-width: 240px !important;
+    max-width: 280px !important;
+  }
+
+  /* Topic pill radio wrap */
+  .topic-pills-row {
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+  }
+
+  /* Puzzle stats grid inside small screens */
+  .puzzle-stats-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* --- ULTRA COMPACT MOBILE (<= 360px) --- */
+@media (max-width: 360px) {
+  .content-wrapper {
+    padding-left: 0.55rem !important;
+    padding-right: 0.55rem !important;
+  }
+
+  .hero-title {
+    font-size: clamp(1.65rem, 7.8vw, 1.95rem) !important;
+  }
+
+  .hero-description {
+    font-size: 0.85rem !important;
+  }
+
+  .section-title,
+  .about-title,
+  .project-heading,
+  .skills-heading,
+  .hobbies-heading,
+  .contact-heading {
+    font-size: 1.75rem !important;
+  }
+
+  .project-card-wrapper,
+  .project-card {
+    min-width: 200px !important;
+    max-width: 245px !important;
+    width: 85% !important;
+  }
+
+  .puzzle-level-btn {
+    font-size: 0.68rem !important;
+    padding: 0.25rem 0.45rem !important;
+  }
+
+  .contact-card {
+    padding: 1.1rem 0.75rem !important;
+  }
+
+  .contact-snorlax-mascot,
+  .contact-pokemon-snorlax {
+    max-width: 80px !important;
+  }
+}
+
+/* --- TOUCH SCREEN ACTIVE FEEDBACK (:active equivalents for mobile) --- */
+@media (hover: none) and (pointer: coarse) {
+  .btn-explore:active,
+  .btn-play-memory:active,
+  .btn-send-submit:active,
+  .btn-submit-score:active,
+  .puzzle-btn-again:active,
+  .puzzle-level-btn:active,
+  .btn-hobby-action:active,
+  .btn-hobby-restart:active,
+  .btn-memory-bottom-action:active,
+  .card-nav-btn:active,
+  .topic-pill:active,
+  .nav-link:active,
+  .mobile-toggle:active {
+    transform: scale(0.96) !important;
+    transition: transform 0.12s ease !important;
+  }
+}
+
+/* --- PREFERS REDUCED MOTION --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
