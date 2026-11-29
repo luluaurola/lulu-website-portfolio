@@ -90,6 +90,7 @@ html {
   overflow-x: hidden;
   width: 100%;
   scroll-snap-type: none !important;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -568,6 +569,15 @@ body {
 
 /* Hero Visual / Avatar */
 .hero-visual {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  appearance: none;
+  -webkit-appearance: none;
   flex: 1;
   position: relative;
   display: flex;
@@ -627,7 +637,8 @@ body {
 }
 
 .hero-visual:hover .avatar-img,
-.hero-visual.active .avatar-img {
+.hero-visual.active .avatar-img,
+.hero-visual.is-active .avatar-img {
   transform: scale(1.03) rotate(0.8deg);
 }
 
@@ -649,6 +660,7 @@ body {
   filter: drop-shadow(0 6px 14px rgba(15, 41, 74, 0.15));
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
   user-select: none;
+  max-width: none !important;
 }
 
 [data-theme="dark"] .companion-pokemon {
@@ -717,6 +729,7 @@ body {
   }
 }
 
+.hero-visual.is-active .companion-oshawott,
 .hero-visual.active .companion-oshawott,
 .hero-visual:focus-visible .companion-oshawott {
   transform: translateY(-228px) scale(1.08);
@@ -724,6 +737,7 @@ body {
   transition-delay: 0.08s;
 }
 
+.hero-visual.is-active .companion-pikachu,
 .hero-visual.active .companion-pikachu,
 .hero-visual:focus-visible .companion-pikachu {
   transform: translate(-148px, -28px) scale(1.08) rotate(-14deg);
@@ -731,6 +745,7 @@ body {
   transition-delay: 0.03s;
 }
 
+.hero-visual.is-active .companion-snorlax,
 .hero-visual.active .companion-snorlax,
 .hero-visual:focus-visible .companion-snorlax {
   transform: translate(148px, -28px) scale(1.08) rotate(14deg);
@@ -738,6 +753,7 @@ body {
   transition-delay: 0.12s;
 }
 
+.hero-visual.is-active .hero-speech-bubble,
 .hero-visual.active .hero-speech-bubble,
 .hero-visual:focus-visible .hero-speech-bubble {
   opacity: 0;
@@ -843,20 +859,22 @@ body {
 
 /* Touch (@media (hover: none)) vs Hover pointer text detection */
 .hero-speech-touch {
-  display: none;
+  display: none !important;
 }
 
 .hero-speech-hover {
-  display: inline;
+  display: inline !important;
 }
 
-@media (hover: none) {
+@media (hover: none),
+(pointer: coarse),
+(max-width: 768px) {
   .hero-speech-hover {
-    display: none;
+    display: none !important;
   }
 
   .hero-speech-touch {
-    display: inline;
+    display: inline !important;
   }
 }
 
@@ -1481,6 +1499,12 @@ body {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 20px rgba(143, 194, 252, 0.15);
 }
 
+[data-theme="dark"] .project-card:hover,
+[data-theme="dark"] .project-card-wrapper:hover .project-card {
+  border-color: #38bdf8;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.6);
+}
+
 .card-desc-box {
   background-color: #ffffff;
   border: 1px solid #dce8f8;
@@ -1573,23 +1597,23 @@ body {
 
 .btn-see-more {
   background-color: #0f294a;
-  color: #e8f1fe;
+  color: #ffffff;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 400;
   letter-spacing: 0.02em;
   padding: 0.9rem 3.4rem;
   border-radius: 14px;
-  border: none;
+  border: 2px solid transparent;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(15, 41, 74, 0.2);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .btn-see-more:hover {
   transform: translateY(-2px);
   background-color: #16365f;
-  color: #e8f1fe;
+  color: #ffffff;
   box-shadow: 0 8px 24px rgba(15, 41, 74, 0.28);
 }
 
@@ -1599,22 +1623,22 @@ body {
 
 [data-theme="dark"] .btn-see-more,
 [data-theme="dark"] .btn-see-more.is-expanded {
-  background-color: #8fc2fc;
+  background-color: #ffffff;
   color: #0f294a;
-  border: 2px solid #8fc2fc;
-  box-shadow: 0 4px 18px rgba(143, 194, 252, 0.35);
-  font-weight: 500;
+  border-color: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  font-weight: 400;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 [data-theme="dark"] .btn-see-more:hover,
 [data-theme="dark"] .btn-see-more.is-expanded:hover {
-  background-color: #b9d9fc;
-  border-color: #b9d9fc;
+  background-color: #f1f5f9;
+  border-color: #f1f5f9;
   color: #0b1f3b;
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(143, 194, 252, 0.45);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="dark"] .btn-see-more:focus,
@@ -1624,7 +1648,7 @@ body {
 [data-theme="dark"] .btn-see-more.is-expanded:focus-visible,
 [data-theme="dark"] .btn-see-more.is-expanded:active {
   outline: none !important;
-  box-shadow: 0 4px 18px rgba(143, 194, 252, 0.35) !important;
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25) !important;
   -webkit-tap-highlight-color: transparent !important;
 }
 
@@ -2206,7 +2230,6 @@ body {
   border: 2.5px solid #8fc2fc !important;
   border-radius: 13px;
   box-shadow: 0 4px 14px rgba(143, 194, 252, 0.25);
-  opacity: 0.82 !important;
   filter: none !important;
   transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -2215,23 +2238,54 @@ body {
   transform: none;
 }
 
-/* Mode Preview: Seluruh 10 kartu tampil dengan soft opacity dan teks jelas terlihat */
-.card-pack-grid.preview-overlay-grid .pack-card,
-.card-pack-grid.preview-overlay-grid .pack-card.is-unowned,
-.card-pack-grid.preview-overlay-grid .pack-card[data-locked="true"],
-.pack-card.is-preview.is-unowned,
-.pack-card.is-preview[data-locked="true"],
-.preview-mini-card.is-unowned {
+/* Mode Preview: Kartu yang sudah terkumpul memiliki opacity 100% penuh */
+.card-pack-grid.preview-overlay-grid .pack-card.is-collected,
+.card-pack-grid.preview-overlay-grid .pack-card[data-collected="true"],
+.pack-card.is-preview.is-collected,
+.pack-card.is-preview[data-collected="true"],
+.preview-mini-card.is-collected,
+.preview-mini-card[data-collected="true"] {
   cursor: default !important;
   user-select: none;
   -webkit-user-select: none;
-  opacity: 0.82 !important;
+  opacity: 1 !important;
   filter: none !important;
   pointer-events: none;
   background-color: #ffffff !important;
   border: 2.5px solid #8fc2fc !important;
   border-radius: 13px;
   transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Mode Preview: Kartu yang belum didapatkan / terkumpul memiliki opacity lebih rendah untuk membedakannya */
+.card-pack-grid.preview-overlay-grid .pack-card,
+.card-pack-grid.preview-overlay-grid .pack-card.is-unowned,
+.card-pack-grid.preview-overlay-grid .pack-card[data-collected="false"],
+.card-pack-grid.preview-overlay-grid .pack-card[data-locked="true"],
+.pack-card.is-preview,
+.pack-card.is-preview.is-unowned,
+.pack-card.is-preview[data-collected="false"],
+.pack-card.is-preview[data-locked="true"],
+.preview-mini-card,
+.preview-mini-card.is-unowned,
+.preview-mini-card[data-collected="false"] {
+  cursor: default !important;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.38 !important;
+  filter: none !important;
+  pointer-events: none;
+  background-color: #ffffff !important;
+  border: 2.5px solid #8fc2fc !important;
+  border-radius: 13px;
+  transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Prioritaskan opacity 100% jika kartu berstatus is-collected */
+.card-pack-grid.preview-overlay-grid .pack-card.is-collected,
+.pack-card.is-preview.is-collected,
+.preview-mini-card.is-collected {
+  opacity: 1 !important;
 }
 
 /* Kartu di mode preview tidak interaktif (tidak bereaksi hover/active) */
@@ -2253,8 +2307,22 @@ body {
 [data-theme="dark"] .preview-mini-card {
   background-color: #ffffff !important;
   border-color: #8fc2fc !important;
-  opacity: 0.82 !important;
   filter: none !important;
+}
+
+[data-theme="dark"] .card-pack-grid.preview-overlay-grid .pack-card.is-collected,
+[data-theme="dark"] .pack-card.is-preview.is-collected,
+[data-theme="dark"] .preview-mini-card.is-collected {
+  opacity: 1 !important;
+}
+
+[data-theme="dark"] .card-pack-grid.preview-overlay-grid .pack-card.is-unowned,
+[data-theme="dark"] .card-pack-grid.preview-overlay-grid .pack-card:not(.is-collected),
+[data-theme="dark"] .pack-card.is-preview.is-unowned,
+[data-theme="dark"] .pack-card.is-preview:not(.is-collected),
+[data-theme="dark"] .preview-mini-card.is-unowned,
+[data-theme="dark"] .preview-mini-card:not(.is-collected) {
+  opacity: 0.38 !important;
 }
 
 /* ==========================================================================
@@ -2342,7 +2410,7 @@ body {
 }
 
 .pack-card .card-slot-q,
-.pack-card:not(.revealed):not(.is-preview) > span {
+.pack-card:not(.revealed):not(.is-preview)>span {
   font-family: var(--font-display);
   font-size: clamp(1.85rem, 28cqi, 2.4rem);
   font-weight: 400;
@@ -2362,7 +2430,7 @@ body {
 }
 
 [data-theme="dark"] .pack-card .card-slot-q,
-[data-theme="dark"] .pack-card:not(.revealed):not(.is-preview) > span {
+[data-theme="dark"] .pack-card:not(.revealed):not(.is-preview)>span {
   color: var(--color-navy);
 }
 
@@ -3340,9 +3408,12 @@ body {
   background-color: rgba(15, 41, 74, 0.06);
   padding: 0.4rem;
   border-radius: 16px;
+  border: 1.5px solid transparent;
   width: fit-content;
   margin-left: auto;
   margin-right: auto;
+  box-sizing: border-box;
+  transition: background-color var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
 }
 
 .hobbies-tablist.is-visible {
@@ -3350,9 +3421,9 @@ body {
 }
 
 [data-theme="dark"] .hobbies-tablist {
-  background-color: #122846;
-  border: 1.5px solid rgba(143, 194, 252, 0.22);
-  box-shadow: 0 4px 16px rgba(10, 24, 46, 0.32);
+  background-color: #ffffff;
+  border-color: #8fc2fc;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .hobby-tab-btn {
@@ -3384,27 +3455,29 @@ body {
 }
 
 [data-theme="dark"] .hobby-tab-btn {
-  color: #c0ddfc;
+  color: #0f294a;
+  background-color: #ffffff;
   border-color: transparent;
 }
 
 [data-theme="dark"] .hobby-tab-btn:hover {
-  background-color: rgba(143, 194, 252, 0.12);
-  color: #ffffff;
+  background-color: rgba(143, 194, 252, 0.3);
+  color: #0f294a;
 }
 
+[data-theme="dark"] .hobby-tab-btn:active,
 [data-theme="dark"] .hobby-tab-btn.is-active {
-  background-color: #20497b;
-  color: #ffffff;
+  background-color: #8fc2fc;
+  color: #0f294a;
   border-color: #8fc2fc;
-  font-weight: 500;
-  box-shadow: 0 4px 14px rgba(15, 41, 74, 0.4);
+  font-weight: 400;
+  box-shadow: 0 2px 10px rgba(143, 194, 252, 0.4);
 }
 
 [data-theme="dark"] .hobby-tab-btn.is-active:hover {
-  background-color: #26558e;
-  border-color: #b9d9fc;
-  color: #ffffff;
+  background-color: #7bb5f5;
+  border-color: #7bb5f5;
+  color: #0f294a;
 }
 
 .hobby-tab-btn:focus {
@@ -5326,7 +5399,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 1.8rem;
   }
 
@@ -5464,7 +5537,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 1.5rem;
   }
 
@@ -6125,7 +6198,9 @@ body.memory-dialog-open {
 
 .success-oshawott-img {
   width: 130px;
+  max-width: 100%;
   height: auto;
+  object-fit: contain;
   margin-bottom: 1rem;
   filter: drop-shadow(0 8px 16px rgba(15, 41, 74, 0.12));
   animation: bounceOshawott 2.5s ease-in-out infinite;
@@ -6555,7 +6630,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 2.35rem;
   }
 
@@ -6856,7 +6931,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 2.6rem;
   }
 
@@ -7169,7 +7244,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 2.9rem;
   }
 
@@ -7482,7 +7557,7 @@ body.memory-dialog-open {
   }
 
   .pack-card .card-slot-q,
-  .pack-card:not(.revealed):not(.is-preview) > span {
+  .pack-card:not(.revealed):not(.is-preview)>span {
     font-size: 3.5rem;
   }
 
@@ -7870,7 +7945,8 @@ body.memory-dialog-open {
 
   .companion-pokemon {
     filter: drop-shadow(0 4px 10px rgba(15, 41, 74, 0.15));
-    opacity: 1 !important;
+    pointer-events: none;
+    z-index: 1;
   }
 
   .companion-oshawott {
@@ -7878,8 +7954,6 @@ body.memory-dialog-open {
     height: auto;
     left: -62px;
     top: -62px;
-    transform: translateY(-165px) scale(1) !important;
-    opacity: 1 !important;
   }
 
   .companion-pikachu {
@@ -7887,8 +7961,6 @@ body.memory-dialog-open {
     height: auto;
     left: -62px;
     top: -62px;
-    transform: translate(-100px, -26px) scale(1) rotate(-12deg) !important;
-    opacity: 1 !important;
   }
 
   .companion-snorlax {
@@ -7896,8 +7968,6 @@ body.memory-dialog-open {
     height: auto;
     left: -62px;
     top: -62px;
-    transform: translate(100px, -26px) scale(1) rotate(12deg) !important;
-    opacity: 1 !important;
   }
 
   .hero-speech-bubble {
@@ -7907,6 +7977,7 @@ body.memory-dialog-open {
     right: 10px;
     font-size: 0.8125rem;
     padding: 0;
+    pointer-events: auto;
   }
 
   .hero-speech-text {
@@ -7941,7 +8012,7 @@ body.memory-dialog-open {
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
-    transform: translateY(-58%) rotate(-6deg);
+    transform: translateY(-67%) rotate(-6deg);
     transform-origin: bottom center;
   }
 
@@ -8032,7 +8103,7 @@ body.memory-dialog-open {
   }
 
   .project-pokemon {
-    width: clamp(110px, 26vw, 138px);
+    width: clamp(200px, 50vw, 250px);
     z-index: 1;
     opacity: 1 !important;
     transform: translateY(-55%) rotate(-5deg);
@@ -8569,7 +8640,8 @@ body.memory-dialog-open {
   }
 
   [data-theme="dark"] .leaderboard-table th {
-    background-color: #0f294a;
+    background-color: #ffffff;
+    color: #536479;
   }
 
   .leaderboard-table th.th-rank,
@@ -8814,24 +8886,45 @@ body.memory-dialog-open {
     width: 110px;
     left: -55px;
     top: -55px;
-    transform: translateY(-145px) scale(0.95) !important;
-    opacity: 1 !important;
+    transform: translateY(25px) scale(0);
+    opacity: 0;
   }
 
   .companion-pikachu {
     width: 110px;
     left: -55px;
     top: -55px;
-    transform: translate(-84px, -20px) scale(0.95) rotate(-12deg) !important;
-    opacity: 1 !important;
+    transform: translate(16px, 16px) scale(0) rotate(15deg);
+    opacity: 0;
   }
 
   .companion-snorlax {
     width: 110px;
     left: -55px;
     top: -55px;
-    transform: translate(84px, -20px) scale(0.95) rotate(12deg) !important;
-    opacity: 1 !important;
+    transform: translate(-16px, 16px) scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+
+  .hero-visual:hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott,
+  .hero-visual:active .companion-oshawott {
+    transform: translateY(-145px) scale(0.95);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu,
+  .hero-visual:active .companion-pikachu {
+    transform: translate(-84px, -20px) scale(0.95) rotate(-12deg);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax,
+  .hero-visual:active .companion-snorlax {
+    transform: translate(84px, -20px) scale(0.95) rotate(12deg);
+    opacity: 1;
   }
 
   .hero-speech-bubble {
@@ -8854,7 +8947,7 @@ body.memory-dialog-open {
   .about-card-pikachu {
     width: clamp(120px, 32vw, 155px);
     left: clamp(16px, 5vw, 32px);
-    transform: translateY(-58%) rotate(-6deg);
+    transform: translateY(-67%) rotate(-6deg);
   }
 
   .about-card {
@@ -10103,24 +10196,45 @@ body.memory-dialog-open {
     width: 86px;
     left: -43px;
     top: -43px;
-    transform: translateY(-115px) scale(0.85) !important;
-    opacity: 1 !important;
+    transform: translateY(20px) scale(0);
+    opacity: 0;
   }
 
   .companion-pikachu {
     width: 86px;
     left: -43px;
     top: -43px;
-    transform: translate(-66px, -14px) scale(0.85) rotate(-12deg) !important;
-    opacity: 1 !important;
+    transform: translate(12px, 12px) scale(0) rotate(15deg);
+    opacity: 0;
   }
 
   .companion-snorlax {
     width: 86px;
     left: -43px;
     top: -43px;
-    transform: translate(66px, -14px) scale(0.85) rotate(12deg) !important;
-    opacity: 1 !important;
+    transform: translate(-12px, 12px) scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+
+  .hero-visual:hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott,
+  .hero-visual:active .companion-oshawott {
+    transform: translateY(-115px) scale(0.85);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu,
+  .hero-visual:active .companion-pikachu {
+    transform: translate(-66px, -14px) scale(0.85) rotate(-12deg);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax,
+  .hero-visual:active .companion-snorlax {
+    transform: translate(66px, -14px) scale(0.85) rotate(12deg);
+    opacity: 1;
   }
 
   .hero-speech-bubble {
@@ -10577,7 +10691,8 @@ body.memory-dialog-open {
   }
 
   .companion-pokemon {
-    opacity: 1 !important;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .companion-oshawott {
@@ -10585,8 +10700,8 @@ body.memory-dialog-open {
     height: auto;
     left: -45px;
     top: -45px;
-    transform: translateY(-105px) scale(0.85) !important;
-    opacity: 1 !important;
+    transform: translateY(20px) scale(0);
+    opacity: 0;
   }
 
   .companion-pikachu {
@@ -10594,8 +10709,8 @@ body.memory-dialog-open {
     height: auto;
     left: -45px;
     top: -45px;
-    transform: translate(-72px, -12px) scale(0.85) rotate(-14deg) !important;
-    opacity: 1 !important;
+    transform: translate(12px, 12px) scale(0) rotate(15deg);
+    opacity: 0;
   }
 
   .companion-snorlax {
@@ -10603,8 +10718,36 @@ body.memory-dialog-open {
     height: auto;
     left: -45px;
     top: -45px;
-    transform: translate(72px, -12px) scale(0.85) rotate(14deg) !important;
-    opacity: 1 !important;
+    transform: translate(-12px, 12px) scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+
+  .hero-visual:hover .companion-pokemon,
+  .hero-visual.active .companion-pokemon,
+  .hero-visual:active .companion-pokemon {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .hero-visual:hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott,
+  .hero-visual:active .companion-oshawott {
+    transform: translateY(-105px) scale(0.85);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu,
+  .hero-visual:active .companion-pikachu {
+    transform: translate(-72px, -12px) scale(0.85) rotate(-14deg);
+    opacity: 1;
+  }
+
+  .hero-visual:hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax,
+  .hero-visual:active .companion-snorlax {
+    transform: translate(72px, -12px) scale(0.85) rotate(14deg);
+    opacity: 1;
   }
 
   .hero-speech-bubble {
@@ -11891,10 +12034,10 @@ body.flipbook-open {
 
 .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
   position: absolute;
-  top: -20px;
+  top: 0;
   left: 0;
   width: 100%;
-  height: calc(100% + 94px);
+  height: calc(100% + 72px);
   border: none;
   display: block;
   border-radius: 16px;
@@ -12244,7 +12387,7 @@ body.flipbook-open {
 
 .project-dialog-connect-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: clamp(0.25rem, 0.5vh, 0.45rem) clamp(0.5rem, 1vw, 0.85rem);
   align-items: center;
 }
@@ -12275,6 +12418,7 @@ body.flipbook-open {
   flex-shrink: 0;
   width: clamp(18px, 2.2vh, 22px);
   height: clamp(18px, 2.2vh, 22px);
+  margin: 0;
 }
 
 .project-dialog-connect-item .connect-icon-wrap svg,
@@ -12287,26 +12431,37 @@ body.flipbook-open {
 }
 
 .project-dialog-connect-item .connect-text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
+  min-width: 0;
 }
 
 @media (max-width: 640px) {
   .project-dialog-extra-row {
     flex-direction: column;
     gap: 0.5rem;
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
 
   .project-dialog-keyword-box,
   .project-dialog-connect-box {
-    flex: 1 1 100%;
+    flex: none;
     width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
   }
 
   .project-dialog-connect-grid {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.35rem 0.6rem;
   }
 }
 
@@ -12449,13 +12604,13 @@ body.flipbook-open {
   }
 
   .flipbook-dialog-desc {
-    font-size: 0.84rem;
-    line-height: 1.42;
-    margin-bottom: clamp(0.18rem, 0.4vh, 0.3rem);
-    height: 74px;
-    min-height: 74px;
-    max-height: 74px;
-    overflow-y: auto;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
     box-sizing: border-box;
   }
 
@@ -12532,8 +12687,8 @@ body.flipbook-open {
   }
 
   .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
-    top: -16px;
-    height: calc(100% + 86px);
+    top: 0;
+    height: calc(100% + 56px);
   }
 
   .flipbook-nav-controls {
@@ -12610,8 +12765,10 @@ body.flipbook-open {
 
 /* --- TABLET & BELOW (<= 1024px) --- */
 @media (max-width: 1024px) {
+
   /* Prevent horizontal scroll and maintain container bounds */
-  html, body {
+  html,
+  body {
     overflow-x: hidden !important;
     width: 100% !important;
     max-width: 100vw !important;
@@ -12628,7 +12785,9 @@ body.flipbook-open {
   }
 
   /* Responsive media elements */
-  img, video, iframe {
+  img,
+  video,
+  iframe {
     max-width: 100% !important;
     height: auto;
   }
@@ -12637,10 +12796,17 @@ body.flipbook-open {
   .about-container {
     gap: clamp(1.5rem, 3vw, 2.5rem);
   }
+
+  /* Flipso embed masking for tablet */
+  .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+    top: 0 !important;
+    height: calc(100% + 70px) !important;
+  }
 }
 
 /* --- NAVBAR HAMBURGER MENU (<= 960px) --- */
 @media (max-width: 960px) {
+
   /* Minimum 44x44px touch target for hamburger toggle button */
   .mobile-toggle {
     display: flex !important;
@@ -12665,19 +12831,30 @@ body.flipbook-open {
   }
 }
 
-/* --- MOBILE & TABLET PORTRAIT (<= 768px) --- */
-@media (max-width: 768px) {
+/* --- MOBILE & TABLET PORTRAIT (<= 768px, hover: none, pointer: coarse) --- */
+@media (max-width: 768px),
+(hover: none),
+(pointer: coarse) {
+
+  /* Prevent page-level horizontal overflow */
+  html,
+  body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+
   /* Multi-column grid/flex layouts convert to 1-column with logical order */
-  .about-container {
+  .about-section {
+    display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    text-align: center !important;
-    gap: 1.75rem !important;
+    gap: 1.6rem !important;
+    min-height: auto !important;
   }
 
   .skills-grid {
     grid-template-columns: 1fr !important;
-    gap: 1rem !important;
+    gap: 0.85rem !important;
   }
 
   .contact-container {
@@ -12756,16 +12933,6 @@ body.flipbook-open {
     padding: 0.35rem 0.85rem !important;
   }
 
-  /* Table & wide containers: internal horizontal scroll without breaking viewport */
-  .leaderboard-table-wrap,
-  .table-responsive {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-x: contain !important;
-  }
-
   /* Card padding and edge spacing */
   .about-card,
   .contact-card,
@@ -12774,6 +12941,1576 @@ body.flipbook-open {
   .hobby-card {
     box-sizing: border-box !important;
     max-width: 100% !important;
+  }
+
+  /* Flipso embed masking for mobile & tablet portrait */
+  .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+    top: 0 !important;
+    height: calc(100% + 64px) !important;
+  }
+
+  /* ==========================================================================
+   1. HOME: Maskot 3 Pokemon (Resting: hidden & speech bubble active; Tap/Hover: pop-up)
+   ========================================================================== */
+  .hero-section {
+    overflow: visible !important;
+  }
+
+  .hero-visual {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  .hero-visual .avatar-img {
+    height: 218px !important;
+    margin-top: 9px !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    -webkit-touch-callout: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  .hero-visual .avatar-backdrop {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+
+  .hero-speech-hover {
+    display: none !important;
+  }
+
+  .hero-speech-touch {
+    display: inline !important;
+  }
+
+  /* Balon bicara tampil di resting state mobile */
+  .hero-speech-bubble {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    display: inline-flex !important;
+    transform: translateZ(0) !important;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease !important;
+  }
+
+  /* 3 Pokemon tersembunyi di resting state (belum di-tap/hover) */
+  .hero-visual .companion-pokemon {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    filter: drop-shadow(0 4px 10px rgba(15, 41, 74, 0.15)) !important;
+    z-index: 1 !important;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease, visibility 0.35s ease !important;
+    max-width: none !important;
+  }
+
+  [data-theme="dark"] .hero-visual .companion-pokemon {
+    filter: none !important;
+  }
+
+  /* Oshawott - Resting */
+  .hero-visual .companion-oshawott {
+    width: 101px !important;
+    height: auto !important;
+    left: -50.5px !important;
+    top: -50.5px !important;
+    transform: translateY(20px) scale(0) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition-delay: 0s !important;
+  }
+
+  /* Pikachu - Resting */
+  .hero-visual .companion-pikachu {
+    width: 95px !important;
+    height: auto !important;
+    left: -47.5px !important;
+    top: -47.5px !important;
+    transform: translate(15px, 15px) scale(0) rotate(15deg) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition-delay: 0s !important;
+  }
+
+  /* Snorlax - Resting */
+  .hero-visual .companion-snorlax {
+    width: 95px !important;
+    height: auto !important;
+    left: -47.5px !important;
+    top: -47.5px !important;
+    transform: translate(-15px, 15px) scale(0) rotate(-15deg) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition-delay: 0s !important;
+  }
+
+  /* ACTIVE STATE: Saat di-tap/ketuk pada mobile, 3 Pokemon pop out dengan animasi dan balon bicara sembunyi */
+  .hero-visual.is-active .companion-pokemon,
+  .hero-visual.is-hover .companion-pokemon,
+  .hero-visual.active .companion-pokemon {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active .companion-oshawott,
+  .hero-visual.is-hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott {
+    transform: translateY(-150px) scale(1.14) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition-delay: 0.08s !important;
+  }
+
+  .hero-visual.is-active .companion-pikachu,
+  .hero-visual.is-hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu {
+    transform: translate(-98px, -19px) scale(1.15) rotate(-14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition-delay: 0.03s !important;
+  }
+
+  .hero-visual.is-active .companion-snorlax,
+  .hero-visual.is-hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax {
+    transform: translate(98px, -19px) scale(1.15) rotate(14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition-delay: 0.12s !important;
+  }
+
+  .hero-visual.is-active .hero-speech-bubble,
+  .hero-visual.is-hover .hero-speech-bubble,
+  .hero-visual.active .hero-speech-bubble {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translate3d(0, 6px, 0) scale(0.8) !important;
+  }
+
+  .hero-visual.is-active .avatar-img,
+  .hero-visual.is-hover .avatar-img,
+  .hero-visual.active .avatar-img {
+    transform: scale(1.03) rotate(0.8deg) !important;
+  }
+
+  /* PADA MOBILE: Ketika kursor melintas (hover), balon bicara JANGAN hilang (tetap stay) dan pokemon tetap tersembunyi */
+  .hero-visual:hover:not(.active):not(.is-active):not(.is-hover) .hero-speech-bubble {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateZ(0) !important;
+  }
+
+  .hero-visual:hover:not(.active):not(.is-active):not(.is-hover) .companion-pokemon {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: scale(0) !important;
+  }
+
+  .hero-visual:hover:not(.active):not(.is-active):not(.is-hover) .companion-oshawott {
+    transform: translateY(20px) scale(0) !important;
+  }
+
+  .hero-visual:hover:not(.active):not(.is-active):not(.is-hover) .companion-pikachu {
+    transform: translate(15px, 15px) scale(0) rotate(15deg) !important;
+  }
+
+  .hero-visual:hover:not(.active):not(.is-active):not(.is-hover) .companion-snorlax {
+    transform: translate(-15px, 15px) scale(0) rotate(-15deg) !important;
+  }
+
+  /* Respons sentuhan saat avatar ditekan langsung */
+  .hero-visual.is-active:active .companion-oshawott,
+  .hero-visual.active:active .companion-oshawott {
+    transform: translateY(-150px) scale(1.1) !important;
+  }
+
+  .hero-visual.is-active:active .companion-pikachu,
+  .hero-visual.active:active .companion-pikachu {
+    transform: translate(-99px, -19px) scale(1.1) rotate(-14deg) !important;
+  }
+
+  .hero-visual.is-active:active .companion-snorlax,
+  .hero-visual.active:active .companion-snorlax {
+    transform: translate(99px, -19px) scale(1.1) rotate(14deg) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-visual .companion-pokemon {
+      animation: none !important;
+    }
+  }
+
+  /* ==========================================================================
+     2. ABOUT: Pikachu tampil STAY diam mengintip di atas kartu
+     ========================================================================== */
+  .about-card-wrapper {
+    position: relative !important;
+    width: 100% !important;
+    margin-top: clamp(4.2rem, 12vw, 5.5rem) !important;
+  }
+
+  .about-card-pikachu {
+    position: absolute !important;
+    top: 0 !important;
+    left: clamp(20px, 7vw, 42px) !important;
+    width: clamp(135px, 30vw, 175px) !important;
+    height: auto !important;
+    aspect-ratio: 744 / 1039 !important;
+    object-fit: contain !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(-67%) rotate(-6deg) !important;
+    transform-origin: bottom center !important;
+    transition: none !important;
+  }
+
+  /* Pikachu STAY diam di posisinya (sama persis dengan tampilan screenshot) */
+  .about-card-wrapper:hover .about-card-pikachu,
+  .about-card-wrapper.is-hover .about-card-pikachu,
+  .about-card-wrapper:active .about-card-pikachu,
+  .about-card-wrapper.peek-full .about-card-pikachu,
+  .about-card-wrapper.is-peeking .about-card-pikachu {
+    transform: translateY(-67%) rotate(-6deg) !important;
+  }
+
+  .about-card-wrapper:hover .about-card,
+  .about-card-wrapper.is-hover .about-card,
+  .about-card-wrapper.peek-full .about-card {
+    transform: translateY(-2px) !important;
+  }
+
+  .about-card {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+  }
+
+  /* Efek hover pada foto di mobile */
+  .about-image-wrapper:hover,
+  .about-image-wrapper.is-hover,
+  .about-image-wrapper:active {
+    transform: translateY(-2px) !important;
+  }
+
+  /* ==========================================================================
+     3. FEATURED PROJECTS: Proyek dinaikkan rapi & Pokemon mengintip stabil tanpa menghalangi tulisan
+     ========================================================================== */
+  .project-heading {
+    margin-bottom: clamp(0.35rem, 1.2vw, 0.65rem) !important;
+  }
+
+  .projects-grid {
+    padding-top: clamp(3.6rem, 8.5vw, 4.4rem) !important;
+  }
+
+  .project-card-wrapper {
+    position: relative !important;
+    z-index: 2 !important;
+    margin-top: clamp(4.8rem, calc(11vw + 2.5rem), 7rem) !important;
+    flex: 0 0 calc(85vw - 12px) !important;
+    width: calc(85vw - 12px) !important;
+    max-width: 335px !important;
+    min-width: 255px !important;
+    scroll-snap-align: center !important;
+    margin-bottom: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .project-card-wrapper .project-card {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.95rem 1rem 0.85rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    border-width: 5px !important;
+    border-radius: 20px !important;
+    box-sizing: border-box !important;
+    transition: transform 0.3s ease, border-color 0.25s ease !important;
+  }
+
+  .project-card-wrapper:hover .project-card,
+  .project-card-wrapper.is-hover .project-card,
+  .project-card-wrapper:active .project-card,
+  .project-card-wrapper.peek-full .project-card,
+  .project-card-wrapper.is-peeking .project-card {
+    border-color: #2563eb !important;
+    transform: translateY(-3px) !important;
+  }
+
+  [data-theme="dark"] .project-card-wrapper:hover .project-card,
+  [data-theme="dark"] .project-card-wrapper.is-hover .project-card,
+  [data-theme="dark"] .project-card-wrapper:active .project-card,
+  [data-theme="dark"] .project-card-wrapper.peek-full .project-card,
+  [data-theme="dark"] .project-card-wrapper.is-peeking .project-card {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 22px rgba(56, 189, 248, 0.6) !important;
+  }
+
+  /* Pokemon di atas kartu: diperbesar agar proporsional, jelas & mencolok */
+  .project-pokemon {
+    position: absolute !important;
+    top: 0 !important;
+    width: clamp(200px, 50vw, 250px) !important;
+    height: auto !important;
+    aspect-ratio: 744 / 1039 !important;
+    object-fit: contain !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform-origin: bottom center !important;
+    transition: none !important;
+  }
+
+  /* Penyesuaian lebar khusus Piplup & Minccino agar seimbang */
+  .project-pokemon-piplup {
+    width: clamp(185px, 46vw, 230px) !important;
+  }
+
+  .project-pokemon-minccino {
+    width: clamp(180px, 44vw, 220px) !important;
+  }
+
+  /* Posisi Pokemon di atas kartu: STAY mengintip penuh di atas kartu (selalu muncul seperti di About) */
+  .project-pokemon-quaxly {
+    left: clamp(16px, 8%, 32px) !important;
+    right: auto !important;
+    transform: translateY(-70%) rotate(-5deg) !important;
+  }
+
+  .project-pokemon-ditto {
+    left: clamp(16px, 8%, 32px) !important;
+    right: auto !important;
+    transform: translateY(-65%) rotate(-5deg) !important;
+  }
+
+  .project-pokemon-charmender {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) translateY(-70%) rotate(-12deg) !important;
+  }
+
+  .project-pokemon-psyduck {
+    left: auto !important;
+    right: clamp(16px, 8%, 32px) !important;
+    transform: translateY(-68%) rotate(5deg) !important;
+  }
+
+  .project-pokemon-piplup {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) translateY(-64%) rotate(-3deg) !important;
+  }
+
+  .project-pokemon-minccino {
+    left: auto !important;
+    right: clamp(16px, 8%, 32px) !important;
+    transform: translateY(-67%) rotate(4deg) !important;
+  }
+
+  /* Pokemon STAY stabil di posisinya saat di-hover/di-tap */
+  .project-card-wrapper:hover .project-pokemon-quaxly,
+  .project-card-wrapper.is-hover .project-pokemon-quaxly,
+  .project-card-wrapper:active .project-pokemon-quaxly,
+  .project-card-wrapper:focus-within .project-pokemon-quaxly,
+  .project-card-wrapper.peek-full .project-pokemon-quaxly,
+  .project-card-wrapper.is-peeking .project-pokemon-quaxly {
+    transform: translateY(-70%) rotate(-5deg) !important;
+  }
+
+  .project-card-wrapper:hover .project-pokemon-ditto,
+  .project-card-wrapper.is-hover .project-pokemon-ditto,
+  .project-card-wrapper:active .project-pokemon-ditto,
+  .project-card-wrapper:focus-within .project-pokemon-ditto,
+  .project-card-wrapper.peek-full .project-pokemon-ditto,
+  .project-card-wrapper.is-peeking .project-pokemon-ditto {
+    transform: translateY(-65%) rotate(-5deg) !important;
+  }
+
+  .project-card-wrapper:hover .project-pokemon-charmender,
+  .project-card-wrapper.is-hover .project-pokemon-charmender,
+  .project-card-wrapper:active .project-pokemon-charmender,
+  .project-card-wrapper:focus-within .project-pokemon-charmender,
+  .project-card-wrapper.peek-full .project-pokemon-charmender,
+  .project-card-wrapper.is-peeking .project-pokemon-charmender {
+    transform: translateX(-50%) translateY(-70%) rotate(-12deg) !important;
+  }
+
+  .project-card-wrapper:hover .project-pokemon-psyduck,
+  .project-card-wrapper.is-hover .project-pokemon-psyduck,
+  .project-card-wrapper:active .project-pokemon-psyduck,
+  .project-card-wrapper:focus-within .project-pokemon-psyduck,
+  .project-card-wrapper.peek-full .project-pokemon-psyduck,
+  .project-card-wrapper.is-peeking .project-pokemon-psyduck {
+    transform: translateY(-68%) rotate(5deg) !important;
+  }
+
+  .project-card-wrapper:hover .project-pokemon-piplup,
+  .project-card-wrapper.is-hover .project-pokemon-piplup,
+  .project-card-wrapper:active .project-pokemon-piplup,
+  .project-card-wrapper:focus-within .project-pokemon-piplup,
+  .project-card-wrapper.peek-full .project-pokemon-piplup,
+  .project-card-wrapper.is-peeking .project-pokemon-piplup {
+    transform: translateX(-50%) translateY(-64%) rotate(-3deg) !important;
+  }
+
+  .project-card-wrapper:hover .project-pokemon-minccino,
+  .project-card-wrapper.is-hover .project-pokemon-minccino,
+  .project-card-wrapper:active .project-pokemon-minccino,
+  .project-card-wrapper:focus-within .project-pokemon-minccino,
+  .project-card-wrapper.peek-full .project-pokemon-minccino,
+  .project-card-wrapper.is-peeking .project-pokemon-minccino {
+    transform: translateY(-67%) rotate(4deg) !important;
+  }
+
+  /* Efek hover kartu proyek tidak membuat tampilan nyangkut di mobile */
+  .card-thumb-photo:hover,
+  .card-thumb-photo:active,
+  .card-thumb-photo-img:hover,
+  .card-thumb-photo-img:active {
+    transform: none !important;
+  }
+
+  .slider-nav-btn,
+  .btn-see-more {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  /* Header kartu: judul dan badge sejajar dalam 1 baris */
+  .card-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 0.35rem !important;
+    margin-bottom: 0.55rem !important;
+    width: 100% !important;
+  }
+
+  .card-title {
+    font-size: clamp(0.95rem, 3.4vw, 1.2rem) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    line-height: 1.2 !important;
+  }
+
+  .card-badge {
+    font-size: 0.72rem !important;
+    padding: 0.22rem 0.68rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .card-thumb {
+    width: 100% !important;
+    aspect-ratio: 16 / 10 !important;
+    margin-bottom: 0.55rem !important;
+    border-radius: 13px !important;
+  }
+
+  .card-thumb-photo .thumb-photo-hint,
+  .thumb-photo-hint,
+  .thumb-typography-hint {
+    bottom: 0.45rem !important;
+    font-size: 0.74rem !important;
+    padding: 0.25rem 0.7rem !important;
+    white-space: nowrap !important;
+  }
+
+  .card-desc-box {
+    font-size: 0.8rem !important;
+    padding: 0.38rem 0.65rem !important;
+    margin-bottom: 0.45rem !important;
+    min-height: auto !important;
+    line-height: 1.3 !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .card-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+  }
+
+  .card-desc-text {
+    font-size: 0.8rem !important;
+    line-height: 1.35 !important;
+    margin: 0 0 0.5rem 0 !important;
+    min-height: auto !important;
+  }
+
+  .meta-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: auto !important;
+    padding-top: 0.45rem !important;
+    font-size: 0.78rem !important;
+    border-top: 1px solid rgba(15, 41, 74, 0.12) !important;
+    width: 100% !important;
+  }
+
+  /* ==========================================================================
+   4. SKILLS: Kartu dinaikkan, Oshawott mengintip pas di tepi atas
+   ========================================================================== */
+  .skills-group-title {
+    font-size: 1.05rem !important;
+    margin-top: 1.2rem !important;
+    margin-bottom: 0.5rem !important;
+    text-align: left !important;
+  }
+
+  #photoshop-card-wrapper {
+    position: relative !important;
+    width: 100% !important;
+    margin-top: clamp(2.2rem, 5.8vw, 2.8rem) !important;
+  }
+
+  .skill-oshawott-desktop {
+    display: none !important;
+  }
+
+  .skill-oshawott-mobile {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: absolute !important;
+    top: 0 !important;
+    right: clamp(14px, 5%, 26px) !important;
+    width: clamp(92px, 20vw, 118px) !important;
+    height: auto !important;
+    aspect-ratio: 744 / 1039 !important;
+    object-fit: contain !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    transform: translateY(-67.5%) rotate(5deg) !important;
+    transform-origin: bottom center !important;
+    transition: none !important;
+  }
+
+  /* Oshawott STAY diam di posisinya (dinaikkan sedikit agar dagu dan wajah pas di atas kartu) */
+  .skill-card-wrapper:hover .skill-oshawott-mobile,
+  .skill-card-wrapper.is-hover .skill-oshawott-mobile,
+  .skill-card-wrapper:active .skill-oshawott-mobile,
+  .skill-card-wrapper.peek-full .skill-oshawott-mobile,
+  .skill-card-wrapper.is-peeking .skill-oshawott-mobile {
+    transform: translateY(-67.5%) rotate(5deg) !important;
+  }
+
+  .skill-card-wrapper .skill-card {
+    position: relative !important;
+    z-index: 2 !important;
+    transition: transform 0.3s ease !important;
+  }
+
+  .skill-card-wrapper:hover .skill-card,
+  .skill-card-wrapper.is-hover .skill-card,
+  .skill-card-wrapper.peek-full .skill-card {
+    transform: translateY(-2px) !important;
+  }
+
+  /* Efek hover kartu skill tidak membuat tampilan nyangkut di mobile */
+  .skill-card:hover,
+  .skill-card:active {
+    transform: none !important;
+    box-shadow: 0 4px 15px rgba(15, 41, 74, 0.05) !important;
+  }
+
+  /* ==========================================================================
+     5. HOBBIES: Koleksi Kartu Pokemon (Tombol Preview, Grid 2 Kolom, & Kartu)
+     (Sesuai Desain Screenshot Mobile: Tombol Preview navy, grid 2 kolom rapi,
+     kartu aspek 205/262 dengan border-radius 15px, tanda '?' besar di tengah,
+     kartu terbuka proporsional dengan header, artwork, dan footer yang pas)
+     ========================================================================== */
+  .hobby-preview-bar {
+    width: 100% !important;
+    max-width: 330px !important;
+    height: 44px !important;
+    margin: 0 auto clamp(12px, 3.5vw, 16px) auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: var(--color-navy, #0f294a) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1.15rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.03em !important;
+    box-shadow: 0 3px 10px rgba(15, 41, 74, 0.12) !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-preview-strip {
+    display: none !important;
+  }
+
+  .collection-grid-container {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 330px !important;
+    margin: 0 auto clamp(1rem, 3vw, 1.35rem) auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .card-pack-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    column-gap: clamp(6px, 2vw, 10px) !important;
+    row-gap: clamp(8px, 2.5vw, 12px) !important;
+    margin: 0 auto !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .card-pack-grid.preview-overlay-grid {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .card-pack-grid .pack-card:nth-child(10),
+  .card-pack-grid .pack-card:last-child {
+    grid-column: 2 !important;
+  }
+
+  .pack-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    aspect-ratio: 205 / 262 !important;
+    border-radius: 12px !important;
+    background-color: #8fc2fc !important;
+    border: 2px solid transparent !important;
+    box-shadow: 0 3px 10px rgba(15, 41, 74, 0.08) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    overflow: hidden !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  /* Slot Kartu Misteri Tertutup (?) */
+  .pack-card .card-slot-q,
+  .pack-card:not(.revealed):not(.is-preview)>span {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: clamp(1.8rem, 5.5vw, 2.2rem) !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    user-select: none !important;
+  }
+
+  /* Slot Kartu Terbuka & Mode Preview */
+  .pack-card.revealed,
+  .pack-card.is-preview {
+    background-color: #ffffff !important;
+    border: 2px solid #8fc2fc !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 10px rgba(143, 194, 252, 0.25) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .pack-card .pack-card-inner {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: clamp(4px, 1.2vw, 7px) clamp(5px, 1.5vw, 8px) !important;
+    box-sizing: border-box !important;
+    background-color: #ffffff !important;
+    border-radius: inherit !important;
+    overflow: hidden !important;
+  }
+
+  .pack-card .pack-card-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 1px !important;
+    line-height: 1.15 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .pack-card .pack-card-name {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: clamp(0.52rem, 1.6vw, 0.65rem) !important;
+    font-weight: 700 !important;
+    color: var(--color-navy, #0f294a) !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.15 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-align: left !important;
+  }
+
+  .pack-card[data-card="charmander"] .pack-card-name,
+  .pack-card.card-slot-1 .pack-card-name,
+  .pack-card-name.name-xlong {
+    font-size: clamp(0.46rem, 1.4vw, 0.56rem) !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  .pack-card[data-card="ultra"] .pack-card-name,
+  .pack-card.card-slot-10 .pack-card-name {
+    font-size: clamp(0.44rem, 1.3vw, 0.53rem) !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .pack-card[data-card="oshawott"] .pack-card-name,
+  .pack-card[data-card="minccino"] .pack-card-name,
+  .pack-card.card-slot-3 .pack-card-name,
+  .pack-card.card-slot-9 .pack-card-name,
+  .pack-card-name.name-long {
+    font-size: clamp(0.5rem, 1.5vw, 0.6rem) !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .pack-card .pack-card-badge {
+    background-color: var(--color-navy, #0f294a) !important;
+    color: #ffffff !important;
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: clamp(0.42rem, 1.2vw, 0.52rem) !important;
+    font-weight: 400 !important;
+    padding: 1px clamp(2px, 0.8vw, 4px) !important;
+    border-radius: 9999px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    margin-left: 1px !important;
+  }
+
+  .pack-card .pack-card-art {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 1px 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .pack-card .pack-card-art .pack-card-img {
+    width: 82% !important;
+    height: 82% !important;
+    max-width: 82% !important;
+    max-height: 82% !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 auto !important;
+    transform: none !important;
+  }
+
+  .pack-card.tier-ultra .pack-card-art .pack-card-img,
+  .pack-card.card-slot-10 .pack-card-art .pack-card-img {
+    width: 86% !important;
+    height: 86% !important;
+    max-width: 86% !important;
+    max-height: 86% !important;
+    transform: none !important;
+  }
+
+  .pack-card .pack-card-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-top: auto !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .pack-card .pack-card-no {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: clamp(0.5rem, 1.5vw, 0.62rem) !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .pack-card .pack-card-brand {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: clamp(0.5rem, 1.5vw, 0.62rem) !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Area preview kartu saat Buka Pack */
+  .hobbies-cards-display {
+    width: 100% !important;
+    min-height: 480px !important;
+    padding: clamp(1.5rem, 4vw, 2.2rem) clamp(0.75rem, 2.5vw, 1.25rem) !important;
+    margin-top: 1.2rem !important;
+    gap: clamp(8px, 2.5vw, 14px) !important;
+    box-sizing: border-box !important;
+    border-radius: 20px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .big-mystery-card {
+    width: clamp(96px, 28vw, 138px) !important;
+    max-width: 140px !important;
+    aspect-ratio: 744 / 1039 !important;
+    height: auto !important;
+    min-width: 0 !important;
+    border-radius: 14px !important;
+    flex: 0 1 auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Booster Pack di dalam modal */
+  .booster-pack-wrapper {
+    width: clamp(190px, 55vw, 250px) !important;
+    height: auto !important;
+    aspect-ratio: 744 / 1039 !important;
+  }
+
+  .booster-pack {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ==========================================================================
+     6. HOBBIES: Memory Game - Header, Stats, Skor Terbaik, & Grid Kartu
+     (Sesuai Desain Screenshot Mobile: 3 kotak stat, 1 baris skor terbaik,
+     grid 4 kolom, kartu border biru 2.5px, gambar fit rapi tanpa zoom berlebih)
+     ========================================================================== */
+  .memory-game-card {
+    height: auto !important;
+    min-height: 480px !important;
+    padding: clamp(14px, 3.8vw, 20px) clamp(10px, 3vw, 16px) !important;
+  }
+
+  .memory-header {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .memory-player-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    padding: 0.35rem 0.85rem !important;
+    margin-bottom: 0.85rem !important;
+    background-color: #dbeafe !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 9999px !important;
+    width: fit-content !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 1px 4px rgba(59, 130, 246, 0.12) !important;
+  }
+
+  .memory-player-badge[hidden] {
+    display: none !important;
+  }
+
+  .player-badge-icon {
+    width: 14px !important;
+    height: 14px !important;
+    color: var(--color-navy, #0f294a) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .player-badge-text {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1.2 !important;
+  }
+
+  .player-badge-name {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  /* 3 Kotak Stat: Waktu, Langkah, Pasangan sejajar 1 baris */
+  .memory-stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: clamp(7px, 2vw, 10px) !important;
+    width: 100% !important;
+    margin-bottom: 0.85rem !important;
+  }
+
+  .stat-time-box {
+    grid-column: 1 / 2 !important;
+  }
+
+  .stat-steps-box {
+    grid-column: 2 / 3 !important;
+  }
+
+  .stat-pairs-box {
+    grid-column: 3 / 4 !important;
+  }
+
+  .stat-time-box,
+  .stat-steps-box,
+  .stat-pairs-box {
+    background-color: #ffffff !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(15, 41, 74, 0.07) !important;
+    box-shadow: 0 2px 8px rgba(15, 41, 74, 0.04) !important;
+    padding: 0.55rem 0.35rem 0.5rem !important;
+    min-height: 56px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .stat-box-label {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: 0.78rem !important;
+    font-weight: 500 !important;
+    color: #536479 !important;
+    margin-bottom: 0.25rem !important;
+    line-height: 1 !important;
+  }
+
+  .stat-box-val-row {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
+    line-height: 1 !important;
+  }
+
+  .stat-box-val {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: clamp(1.05rem, 3.4vw, 1.18rem) !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+  }
+
+  .stat-box-icon {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .stat-box-icon.time-icon {
+    color: #536479 !important;
+  }
+
+  .stat-box-icon.pairs-icon {
+    color: #d97706 !important;
+  }
+
+  /* Skor Terbaik: 1 baris penuh di bawah 3 kotak stat */
+  .stat-best-box {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    background-color: #ffffff !important;
+    border: 1.5px solid #a4cbfe !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(147, 197, 253, 0.18) !important;
+    padding: 0.65rem 1rem !important;
+    min-height: 44px !important;
+    margin-top: 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  .stat-best-head {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-bottom: 0 !important;
+    line-height: 1 !important;
+  }
+
+  .stat-best-title {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.95rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+  }
+
+  .stat-best-score {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.95rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+  }
+
+  /* Grid Kartu: 4 kolom x 5 baris (total 20 kartu) */
+  #memory-board-grid,
+  .memory-board-grid,
+  .memory-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: clamp(7px, 2.2vw, 10px) !important;
+    margin: 0.5rem auto 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .memory-card {
+    aspect-ratio: 1 / 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    background-color: #8fc2fc !important;
+    border: 2.5px solid #7cb5f5 !important;
+    border-radius: 13px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    box-shadow: 0 3px 8px rgba(15, 41, 74, 0.08) !important;
+    position: relative !important;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+  }
+
+  /* Kartu tertutup: HANYA tampilkan tanda '?' persis di tengah */
+  .memory-card:not(.is-flipped):not(.is-matched) .memory-card-front {
+    display: none !important;
+  }
+
+  .memory-card:not(.is-flipped):not(.is-matched) .memory-card-q {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: clamp(1.4rem, 5vw, 1.8rem) !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    line-height: 1 !important;
+  }
+
+  /* Kartu terbuka / cocok: Tampilkan gambar pokemon persis di tengah, sembunyikan '?' */
+  .memory-card.is-flipped,
+  .memory-card.is-matched {
+    background-color: #ffffff !important;
+    border: 2.5px solid #2563eb !important;
+    border-radius: 13px !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.14) !important;
+  }
+
+  .memory-card.is-flipped .memory-card-q,
+  .memory-card.is-matched .memory-card-q {
+    display: none !important;
+  }
+
+  .memory-card-front {
+    display: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .memory-card.is-flipped .memory-card-front,
+  .memory-card.is-matched .memory-card-front {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .memory-card-img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    transform: scale(1.32) !important;
+    display: block !important;
+  }
+
+  .memory-card-img.is-ultra,
+  .memory-card-img[src*="cardultra"] {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    transform: scale(0.95) !important;
+  }
+
+  .btn-memory-bottom-action {
+    min-height: 46px !important;
+    height: 46px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ==========================================================================
+     7. LEADERBOARD MEMORY GAME: Sesuai Screenshot Desain Mobile
+     ========================================================================== */
+  .memory-pane-leaderboard {
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    flex: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin-top: 1.25rem !important;
+    order: 2 !important;
+  }
+
+  .leaderboard-header {
+    width: 100% !important;
+    margin-bottom: 0.85rem !important;
+    text-align: left !important;
+  }
+
+  .leaderboard-title {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1.65rem !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    letter-spacing: 0.01em !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .leaderboard-subtitle {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: 0.95rem !important;
+    font-weight: 400 !important;
+    color: #536479 !important;
+    margin: 0 !important;
+  }
+
+  .leaderboard-card-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 240px !important;
+    max-height: none !important;
+    flex: none !important;
+    background-color: #ffffff !important;
+    border: 1px solid rgba(15, 41, 74, 0.08) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 20px rgba(15, 41, 74, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    touch-action: pan-y !important;
+  }
+
+  /* Mobile Dark Mode: Leaderboard uses white card theme matching reference */
+  [data-theme="dark"] .leaderboard-card-box {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(15, 41, 74, 0.08) !important;
+    border-color: rgba(15, 41, 74, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(15, 41, 74, 0.04) !important;
+  }
+
+  .leaderboard-table-wrap {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-height: 320px !important;
+    min-height: 140px !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y !important;
+    padding: 0 0.5rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .leaderboard-table {
+    width: 100% !important;
+    min-width: 100% !important;
+    display: table !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+  }
+
+  .leaderboard-table th {
+    padding: 0.75rem 0.5rem 0.65rem !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.88rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.03em !important;
+    color: #536479 !important;
+    border-bottom: 2px solid #edf4fc !important;
+    position: sticky !important;
+    top: 0 !important;
+    background-color: #ffffff !important;
+    z-index: 2 !important;
+    box-shadow: 0 1px 0 rgba(15, 41, 74, 0.04) !important;
+  }
+
+  [data-theme="dark"] .leaderboard-table th {
+    background-color: #ffffff !important;
+    border-bottom: 2px solid #edf4fc !important;
+    border-bottom-color: #edf4fc !important;
+    color: #536479 !important;
+    box-shadow: 0 1px 0 rgba(15, 41, 74, 0.04) !important;
+  }
+
+  .leaderboard-table th.th-rank {
+    width: 44px !important;
+    text-align: left !important;
+    padding-left: 0.65rem !important;
+  }
+
+  .leaderboard-table th.th-name {
+    text-align: left !important;
+    padding-left: 0.25rem !important;
+  }
+
+  .leaderboard-table th.th-time {
+    width: 75px !important;
+    text-align: center !important;
+  }
+
+  .leaderboard-table th.th-moves {
+    width: 68px !important;
+    text-align: center !important;
+    padding-right: 0.65rem !important;
+  }
+
+  .leaderboard-row {
+    display: table-row !important;
+    height: 48px !important;
+    border-bottom: 1px solid rgba(15, 41, 74, 0.04) !important;
+    transition: background-color var(--transition-fast) !important;
+  }
+
+  [data-theme="dark"] .leaderboard-row {
+    border-bottom: 1px solid rgba(15, 41, 74, 0.04) !important;
+    border-bottom-color: rgba(15, 41, 74, 0.04) !important;
+  }
+
+  .leaderboard-row.is-current-player {
+    background-color: #f0f7ff !important;
+  }
+
+  [data-theme="dark"] .leaderboard-row.is-current-player {
+    background-color: #f0f7ff !important;
+  }
+
+  #leaderboard-list-body {
+    display: table-row-group !important;
+  }
+
+  .leaderboard-table td {
+    padding: 0.55rem 0.5rem !important;
+    vertical-align: middle !important;
+  }
+
+  .leaderboard-table td.td-rank {
+    width: 44px !important;
+    text-align: left !important;
+    padding-left: 0.65rem !important;
+  }
+
+  .rank-badge-circle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50% !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.9rem !important;
+    font-weight: 400 !important;
+    color: #ffffff !important;
+    line-height: 1 !important;
+  }
+
+  .rank-badge-circle.rank-gold {
+    background-color: #f59e0b !important;
+  }
+
+  .rank-badge-circle.rank-silver {
+    background-color: #8fa1b5 !important;
+  }
+
+  .rank-badge-circle.rank-bronze {
+    background-color: #d97706 !important;
+  }
+
+  .rank-num {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.95rem !important;
+    font-weight: 400 !important;
+    color: var(--color-navy, #0f294a) !important;
+    display: inline-block !important;
+    width: 26px !important;
+    text-align: center !important;
+  }
+
+  .leaderboard-table td.td-name {
+    text-align: left !important;
+    padding-left: 0.25rem !important;
+    white-space: nowrap !important;
+  }
+
+  .td-name .player-name {
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1.15rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    max-width: clamp(100px, 30vw, 150px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  [data-theme="dark"] .td-name .player-name {
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  .leaderboard-row.is-current-player .player-name {
+    color: #1e40af !important;
+  }
+
+  [data-theme="dark"] .leaderboard-row.is-current-player .player-name {
+    color: #1e40af !important;
+  }
+
+  .leaderboard-you-badge {
+    display: inline-block !important;
+    margin-left: 0.45rem !important;
+    padding: 0.12rem 0.52rem !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 0.72rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.25 !important;
+    color: #1e40af !important;
+    background-color: #dbeafe !important;
+    border: 1px solid #93c5fd !important;
+    border-radius: 9999px !important;
+    vertical-align: middle !important;
+  }
+
+  [data-theme="dark"] .leaderboard-you-badge {
+    background-color: #dbeafe !important;
+    color: #1e40af !important;
+    border: 1px solid #93c5fd !important;
+    border-color: #93c5fd !important;
+  }
+
+  .leaderboard-table td.td-time {
+    width: 75px !important;
+    text-align: center !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1.05rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  [data-theme="dark"] .leaderboard-table td.td-time {
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  .leaderboard-table td.td-moves {
+    width: 68px !important;
+    text-align: center !important;
+    padding-right: 0.65rem !important;
+    font-family: var(--font-display, 'Lilita One', cursive, sans-serif) !important;
+    font-size: 1.05rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  [data-theme="dark"] .leaderboard-table td.td-moves {
+    color: var(--color-navy, #0f294a) !important;
+  }
+
+  .leaderboard-footer {
+    width: 100% !important;
+    margin-top: auto !important;
+    padding: 0.85rem 1rem !important;
+    border-top: 1px solid rgba(15, 41, 74, 0.06) !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    background-color: #ffffff !important;
+    border-radius: 0 0 20px 20px !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+  }
+
+  [data-theme="dark"] .leaderboard-footer {
+    background-color: #ffffff !important;
+    border-top: 1px solid rgba(15, 41, 74, 0.06) !important;
+    border-top-color: rgba(15, 41, 74, 0.06) !important;
+  }
+
+  .leaderboard-users-icon {
+    width: 17px !important;
+    height: 17px !important;
+    color: #536479 !important;
+    flex-shrink: 0 !important;
+  }
+
+  [data-theme="dark"] .leaderboard-users-icon {
+    color: #536479 !important;
+  }
+
+  .leaderboard-total-count {
+    font-family: var(--font-body, 'Sniglet', cursive, sans-serif) !important;
+    font-size: 0.88rem !important;
+    font-weight: 400 !important;
+    color: #536479 !important;
+  }
+
+  [data-theme="dark"] .leaderboard-total-count {
+    color: #536479 !important;
+  }
+
+  [data-theme="dark"] .leaderboard-empty,
+  [data-theme="dark"] #leaderboard-empty,
+  [data-theme="dark"] .leaderboard-empty-icon,
+  [data-theme="dark"] #leaderboard-empty-icon,
+  [data-theme="dark"] .leaderboard-empty-text,
+  [data-theme="dark"] #leaderboard-empty-text {
+    color: #536479 !important;
+  }
+
+  /* ==========================================================================
+     8. CONTACT: Snorlax tampil STAY diam mengintip di atas kartu
+     ========================================================================== */
+  .contact-card-wrapper {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: clamp(4.4rem, 12vw, 5.5rem) !important;
+  }
+
+  .contact-pokemon-snorlax {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: clamp(18px, 6vw, 36px) !important;
+    width: clamp(125px, 28vw, 155px) !important;
+    height: auto !important;
+    aspect-ratio: 744 / 1039 !important;
+    object-fit: contain !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    transform: translateY(-67%) rotate(-4deg) !important;
+    transform-origin: bottom center !important;
+    transition: none !important;
+  }
+
+  /* Snorlax STAY diam di posisinya (sedikit turun dari posisi naik -78% sebelumnya) */
+  .contact-card-wrapper:hover .contact-pokemon-snorlax,
+  .contact-card-wrapper.is-hover .contact-pokemon-snorlax,
+  .contact-card-wrapper:active .contact-pokemon-snorlax,
+  .contact-card-wrapper.peek-full .contact-pokemon-snorlax,
+  .contact-card-wrapper.is-peeking .contact-pokemon-snorlax {
+    transform: translateY(-67%) rotate(-4deg) !important;
+  }
+
+  .contact-card-wrapper:hover .contact-card,
+  .contact-card-wrapper.is-hover .contact-card,
+  .contact-card-wrapper.peek-full .contact-card {
+    transform: translateY(-2px) !important;
+  }
+
+  .contact-card {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    transition: transform 0.3s ease !important;
   }
 }
 
@@ -12795,11 +14532,77 @@ body.flipbook-open {
     height: 270px !important;
   }
 
+  .hero-visual .avatar-img {
+    height: 192px !important;
+    margin-top: 8px !important;
+  }
+
+  .hero-visual .companion-oshawott {
+    width: 90px !important;
+    left: -45px !important;
+    top: -45px !important;
+  }
+
+  .hero-visual .companion-pikachu {
+    width: 84px !important;
+    left: -42px !important;
+    top: -42px !important;
+  }
+
+  .hero-visual .companion-snorlax {
+    width: 84px !important;
+    left: -42px !important;
+    top: -42px !important;
+  }
+
+  .hero-visual.is-active .companion-oshawott,
+  .hero-visual.is-hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott {
+    transform: translateY(-132px) scale(1.14) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active .companion-pikachu,
+  .hero-visual.is-hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu {
+    transform: translate(-87px, -17px) scale(1.15) rotate(-14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active .companion-snorlax,
+  .hero-visual.is-hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax {
+    transform: translate(87px, -17px) scale(1.15) rotate(14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active:active .companion-oshawott,
+  .hero-visual.active:active .companion-oshawott {
+    transform: translateY(-129px) scale(1.16) !important;
+  }
+
+  .hero-visual.is-active:active .companion-pikachu,
+  .hero-visual.active:active .companion-pikachu {
+    transform: translate(-89px, -18px) scale(1.17) rotate(-14deg) !important;
+  }
+
+  .hero-visual.is-active:active .companion-snorlax,
+  .hero-visual.active:active .companion-snorlax {
+    transform: translate(89px, -18px) scale(1.17) rotate(14deg) !important;
+  }
+
   /* Project cards sizing */
-  .project-card-wrapper,
-  .project-card {
-    min-width: 240px !important;
-    max-width: 280px !important;
+  .project-card-wrapper {
+    flex: 0 0 calc(85vw - 8px) !important;
+    width: calc(85vw - 8px) !important;
+    max-width: 310px !important;
+    min-width: 245px !important;
   }
 
   /* Topic pill radio wrap */
@@ -12813,6 +14616,12 @@ body.flipbook-open {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+
+  /* Flipso embed masking for small mobile */
+  .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+    top: 0 !important;
+    height: calc(100% + 58px) !important;
   }
 }
 
@@ -12840,11 +14649,93 @@ body.flipbook-open {
     font-size: 1.75rem !important;
   }
 
-  .project-card-wrapper,
-  .project-card {
-    min-width: 200px !important;
-    max-width: 245px !important;
-    width: 85% !important;
+  .hero-visual {
+    max-width: 250px !important;
+    height: 235px !important;
+  }
+
+  .hero-visual .avatar-img {
+    height: 156px !important;
+    margin-top: 6px !important;
+  }
+
+  .hero-visual .companion-oshawott {
+    width: 73px !important;
+    left: -36.5px !important;
+    top: -36.5px !important;
+  }
+
+  .hero-visual .companion-pikachu {
+    width: 69px !important;
+    left: -34.5px !important;
+    top: -34.5px !important;
+  }
+
+  .hero-visual .companion-snorlax {
+    width: 69px !important;
+    left: -34.5px !important;
+    top: -34.5px !important;
+  }
+
+  .hero-visual.is-active .companion-oshawott,
+  .hero-visual.is-hover .companion-oshawott,
+  .hero-visual.active .companion-oshawott {
+    transform: translateY(-108px) scale(1.14) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active .companion-pikachu,
+  .hero-visual.is-hover .companion-pikachu,
+  .hero-visual.active .companion-pikachu {
+    transform: translate(-71px, -14px) scale(1.15) rotate(-14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active .companion-snorlax,
+  .hero-visual.is-hover .companion-snorlax,
+  .hero-visual.active .companion-snorlax {
+    transform: translate(71px, -14px) scale(1.15) rotate(14deg) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    max-width: none !important;
+  }
+
+  .hero-visual.is-active:active .companion-oshawott,
+  .hero-visual.active:active .companion-oshawott {
+    transform: translateY(-106px) scale(1.16) !important;
+  }
+
+  .hero-visual.is-active:active .companion-pikachu,
+  .hero-visual.active:active .companion-pikachu {
+    transform: translate(-73px, -15px) scale(1.17) rotate(-14deg) !important;
+  }
+
+  .hero-visual.is-active:active .companion-snorlax,
+  .hero-visual.active:active .companion-snorlax {
+    transform: translate(73px, -15px) scale(1.17) rotate(14deg) !important;
+  }
+
+  .project-card-wrapper {
+    flex: 0 0 calc(88vw - 6px) !important;
+    width: calc(88vw - 6px) !important;
+    max-width: 275px !important;
+    min-width: 220px !important;
+  }
+
+  .project-pokemon {
+    width: clamp(165px, 46vw, 195px) !important;
+  }
+
+  .about-card-pikachu {
+    width: clamp(110px, 28vw, 135px) !important;
+  }
+
+  .contact-pokemon-snorlax {
+    width: clamp(105px, 26vw, 125px) !important;
   }
 
   .puzzle-level-btn {
@@ -12855,15 +14746,596 @@ body.flipbook-open {
   .contact-card {
     padding: 1.1rem 0.75rem !important;
   }
+}
 
-  .contact-snorlax-mascot,
-  .contact-pokemon-snorlax {
-    max-width: 80px !important;
+/* ==========================================================================
+   TARGETED RESPONSIVE REFINEMENT SYSTEM
+   (Tablet: 768-1023px, Mobile: 480-767px, Mobile Small: <=479px, Landscape HP)
+   ========================================================================== */
+
+/* --- 1. GLOBAL & MOBILE VIEWPORT STANDARDS (dvh, tap targets, inputs, images) --- */
+@media (max-width: 1023px) {
+
+  /* Dynamic viewport height adaptation for smooth mobile toolbar expand/collapse */
+  .hero-section,
+  .about-section {
+    min-height: calc(100dvh - var(--nav-height, 70px));
+  }
+
+  /* Safe fluid images & media elements */
+  img,
+  svg,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+
+  /* Strict 16px minimum font size for form inputs (prevents iOS auto-zoom on focus) */
+  .form-input,
+  .form-textarea,
+  .topic-custom-input,
+  .leaderboard-player-input {
+    font-size: 16px !important;
+  }
+
+  /* Tap targets: minimum 44x44px touch area standard across interactive elements */
+  .mobile-toggle,
+  .btn-explore,
+  .btn-play-memory,
+  .btn-send-submit,
+  .btn-submit-score,
+  .btn-submit-message,
+  .btn-send-again,
+  .btn-pack-again,
+  .btn-inspect-close,
+  .btn-copy-email,
+  .contact-social-btn,
+  .puzzle-action-btn,
+  .btn-memory-board-restart,
+  .btn-memory-bottom-action,
+  .slider-nav-btn {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Theme toggle tap area at least 44x44px while keeping icon centered */
+  .theme-toggle-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* --- 2. DIALOGS & MODALS (Flipbook, Memory Win, Register, Pack Reveal) --- */
+@media (max-width: 1023px) {
+
+  /* Flipbook Dialog: Responsive single-column layout on mobile/tablet (lebar ~360-430px) */
+  .flipbook-dialog {
+    width: min(94vw, 560px) !important;
+    min-width: 0 !important;
+    max-width: 94vw !important;
+    height: min(94dvh, 880px) !important;
+    max-height: 100dvh !important;
+    margin: auto !important;
+    border-width: 5px !important;
+    border-radius: 20px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    position: fixed !important;
+    inset: 0 !important;
+  }
+
+  .flipbook-dialog-content {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0.85rem 1rem !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #8fc2fc transparent !important;
+  }
+
+  .flipbook-dialog-header {
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: 40px !important;
+    max-height: none !important;
+    margin-bottom: 0.55rem !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 0.6rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .flipbook-dialog-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: clamp(1.05rem, 4vw, 1.35rem) !important;
+    line-height: 1.25 !important;
+    color: #0f294a !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word !important;
+    margin: 0 !important;
+    padding-top: 2px !important;
+  }
+
+  .flipbook-dialog-header-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+    flex-shrink: 0 !important;
+    margin-left: 0.35rem !important;
+  }
+
+  .flipbook-dialog-badge {
+    background-color: #0f294a !important;
+    color: #ffffff !important;
+    font-family: var(--font-body) !important;
+    font-size: 0.76rem !important;
+    padding: 0.26rem 0.65rem !important;
+    border-radius: 9999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  /* Flipbook close button: >= 36x36px with clear separation from category badge */
+  .flipbook-close-btn,
+  .flipbook-close-badge {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-size: 1.05rem !important;
+    line-height: 1 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    background-color: #0f294a !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .flipbook-thumb-frame {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10 !important;
+    max-height: 250px !important;
+    min-height: 160px !important;
+    border-radius: 14px !important;
+    margin-bottom: 0.45rem !important;
+    position: relative !important;
+    overflow: hidden !important;
+    background-color: #edf2f7 !important;
+  }
+
+  .flipbook-nav-controls {
+    flex-shrink: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin-bottom: 0.45rem !important;
+    gap: 0.85rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .flipbook-dialog-subtitle {
+    flex-shrink: 0 !important;
+    height: clamp(34px, 4.5vh, 38px) !important;
+    min-height: clamp(34px, 4.5vh, 38px) !important;
+    max-height: clamp(34px, 4.5vh, 38px) !important;
+    padding: 0.35rem 0.85rem !important;
+    margin-bottom: 0.45rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.86rem !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+  }
+
+  .flipbook-dialog-meta {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+  }
+
+  .flipbook-dialog-desc {
+    flex-shrink: 0 !important;
+    height: clamp(74px, 10.5vh, 84px) !important;
+    min-height: clamp(74px, 10.5vh, 84px) !important;
+    max-height: clamp(74px, 10.5vh, 84px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    font-size: 0.84rem !important;
+    line-height: 1.48 !important;
+    margin-bottom: 0.35rem !important;
+    color: #0f294a !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #8fc2fc transparent !important;
+  }
+
+  .flipbook-dialog-desc::-webkit-scrollbar {
+    display: block !important;
+    width: 4px !important;
+  }
+
+  .flipbook-dialog-desc::-webkit-scrollbar-track {
+    background: rgba(15, 41, 74, 0.06) !important;
+    border-radius: 9999px !important;
+  }
+
+  .flipbook-dialog-desc::-webkit-scrollbar-thumb {
+    background-color: #8fc2fc !important;
+    border-radius: 9999px !important;
+  }
+
+  .flipbook-fallback-wrapper {
+    flex-shrink: 0 !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    margin: 0.15rem 0 0.45rem 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .project-dialog-extra-row {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0.35rem 0 0.75rem 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
+  .project-dialog-keyword-box {
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background-color: #9dcafd !important;
+    border-radius: 14px !important;
+    padding: 0.7rem 0.9rem !important;
+    box-sizing: border-box !important;
+    position: static !important;
+  }
+
+  .project-dialog-keyword-text {
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+    color: #0f294a !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    margin: 0 !important;
+  }
+
+  .project-dialog-connect-box {
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background-color: #9dcafd !important;
+    border-radius: 14px !important;
+    padding: 0.7rem 0.9rem !important;
+    box-sizing: border-box !important;
+    position: static !important;
+  }
+
+  .project-dialog-box-title {
+    font-size: 0.95rem !important;
+    margin: 0 0 0.4rem 0 !important;
+    color: #0f294a !important;
+    font-family: var(--font-display) !important;
+    line-height: 1.2 !important;
+  }
+
+  .project-dialog-connect-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) !important;
+    gap: 0.5rem 0.65rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+  }
+
+  .project-dialog-connect-item {
+    font-size: clamp(0.68rem, 2.3vw, 0.76rem) !important;
+    gap: 0.38rem !important;
+    color: #0f294a !important;
+    min-width: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+    line-height: 1.2 !important;
+  }
+
+  .project-dialog-connect-item .connect-icon-wrap {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    flex-shrink: 0 !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+
+  .project-dialog-connect-item .connect-icon-wrap img,
+  .project-dialog-connect-item .connect-icon-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  .project-dialog-connect-item .connect-text {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    line-height: 1.25 !important;
+    font-size: inherit !important;
+    min-width: 0 !important;
+  }
+
+  .flipbook-meta-footer {
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: 28px !important;
+    max-height: none !important;
+    padding: 0.65rem 0 0.35rem 0 !important;
+    margin-top: 0.45rem !important;
+    border-top: 1px solid rgba(15, 41, 74, 0.12) !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    font-size: 0.82rem !important;
+    color: #0f294a !important;
+    position: static !important;
+  }
+
+  /* Memory Win & Register Dialogs: Fully contained, never overflowing screen */
+  .memory-win-dialog {
+    width: min(92vw, 420px) !important;
+    max-width: 92vw !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-radius: 22px !important;
+  }
+
+  /* Dialog close buttons: >= 44x44px hit area */
+  .memory-dialog-close,
+  .pack-modal-close,
+  .email-popover-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+
+  /* Foil pack modal & Inspect mode */
+  .pack-modal-content {
+    max-width: min(94vw, 480px) !important;
+    max-height: 92dvh !important;
+  }
+
+  /* Email reveal popover bounds safety */
+  .email-reveal-popover {
+    min-width: min(300px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 20px) !important;
+  }
+}
+
+/* --- 3. TABLET (768px - 1023px) --- */
+@media (min-width: 768px) and (max-width: 1023px) {
+
+  /* Projects Carousel: 2 cards visible cleanly */
+  .project-card-wrapper {
+    flex: 0 0 calc(50% - 1rem) !important;
+    max-width: 380px !important;
+  }
+
+  /* Skills Grid: 2 columns balanced */
+  .skills-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Contact container width */
+  .contact-card-wrapper {
+    max-width: 620px !important;
+    width: 100% !important;
+  }
+}
+
+/* --- 4. MOBILE (480px - 767px) --- */
+@media (min-width: 480px) and (max-width: 767px) {
+
+  /* Projects: 1 card with gentle peek of next */
+  .project-card-wrapper {
+    flex: 0 0 calc(85vw - 12px) !important;
+    max-width: 340px !important;
+  }
+
+  /* Card collection grid: 3 columns */
+  .card-pack-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* --- 5. MOBILE KECIL (<= 479px down to 320px) --- */
+@media (max-width: 479px) {
+
+  /* Strict zero-overflow on html and body */
+  body,
+  html {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  /* Safe fluid content margin */
+  .content-wrapper {
+    padding-left: clamp(0.75rem, 3.5vw, 1.15rem) !important;
+    padding-right: clamp(0.75rem, 3.5vw, 1.15rem) !important;
+  }
+
+  /* Memory Game 4x5 Grid: perfect fit inside screen */
+  #memory-board-grid,
+  .memory-board-grid,
+  .memory-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: clamp(6px, 2vw, 9px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+
+  .memory-card {
+    border-radius: 12px !important;
+    border-width: 2.5px !important;
+  }
+
+  /* Puzzle 3x3 Grid */
+  .puzzle-board,
+  .puzzle-piece,
+  #puzzle-board {
+    max-width: min(290px, 92vw) !important;
+    margin: 0 auto !important;
+    touch-action: none !important;
+  }
+
+  /* Leaderboard table columns alignment */
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 0.55rem clamp(0.2rem, 1.5vw, 0.45rem) !important;
+  }
+
+  .th-rank,
+  .td-rank,
+  .leaderboard-col-rank {
+    width: 14% !important;
+  }
+
+  .th-name,
+  .td-name,
+  .leaderboard-col-name {
+    width: 44% !important;
+  }
+
+  .th-time,
+  .td-time,
+  .leaderboard-col-time {
+    width: 22% !important;
+  }
+
+  .th-moves,
+  .td-moves,
+  .leaderboard-col-steps {
+    width: 20% !important;
+  }
+
+  /* Contact card padding */
+  .contact-card {
+    padding: 1.1rem clamp(0.65rem, 2.8vw, 1rem) !important;
+  }
+
+  /* Puzzle level buttons tap height */
+  .puzzle-level-btn {
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* --- 6. MOBILE LANDSCAPE (HP Landscape: max-width: 932px and orientation: landscape) --- */
+@media (max-width: 932px) and (orientation: landscape) {
+
+  /* Adjust section heights so content is easily scrollable and reachable */
+  .hero-section,
+  .about-section,
+  .section {
+    min-height: auto !important;
+    padding: 2.5rem 0 !important;
+  }
+
+  /* Modals in landscape: full view height with smooth scrolling */
+  .flipbook-dialog,
+  .memory-win-dialog,
+  .pack-modal-content {
+    max-height: 94dvh !important;
+    overflow-y: auto !important;
+  }
+
+  .flipbook-dialog.is-flipbook-slide .flipbook-iframe {
+    height: calc(100% + 56px) !important;
   }
 }
 
 /* --- TOUCH SCREEN ACTIVE FEEDBACK (:active equivalents for mobile) --- */
 @media (hover: none) and (pointer: coarse) {
+
   .btn-explore:active,
   .btn-play-memory:active,
   .btn-send-submit:active,
@@ -12884,6 +15356,7 @@ body.flipbook-open {
 
 /* --- PREFERS REDUCED MOTION --- */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

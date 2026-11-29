@@ -445,25 +445,74 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     Hero Avatar Companions (Click / Touch & Keyboard Toggle)
-     - Speech bubble stays permanently visible at all times
+     Hero Avatar Companions (Click / Tap & Keyboard Toggle)
      - Toggle active state for companions on click / tap or Enter / Space
      ========================================================================== */
   const heroVisual = document.querySelector('.hero-visual');
 
   if (heroVisual) {
-    // Toggle active state for companions on click / tap
-    heroVisual.addEventListener('click', () => {
-      heroVisual.classList.toggle('active');
+    let lastHeroToggle = 0;
+
+    const closeHero = () => {
+      heroVisual.classList.remove('active', 'is-active', 'is-hover');
+      heroVisual.setAttribute('aria-pressed', 'false');
+    };
+
+    const openHero = () => {
+      heroVisual.classList.add('active', 'is-active', 'is-hover');
+      heroVisual.setAttribute('aria-pressed', 'true');
+    };
+
+    const toggleHero = (e) => {
+      const now = Date.now();
+      if (now - lastHeroToggle < 300) return;
+      lastHeroToggle = now;
+
+      // Don't toggle if clicking an interactive child link or other button
+      if (e && e.target) {
+        const interactiveChild = e.target.closest('a, input, textarea, select');
+        if (interactiveChild) return;
+        const otherButton = e.target.closest('button');
+        if (otherButton && otherButton !== heroVisual) return;
+      }
+
+      const isCurrentlyActive = heroVisual.classList.contains('active') ||
+                                heroVisual.classList.contains('is-active') ||
+                                heroVisual.classList.contains('is-hover');
+      if (isCurrentlyActive) {
+        closeHero();
+      } else {
+        openHero();
+      }
+    };
+
+    // Click handler (dispatched immediately on tap via touch-action: manipulation)
+    heroVisual.addEventListener('click', (e) => {
+      toggleHero(e);
     });
 
     // Keyboard support: Enter or Space toggles active state
     heroVisual.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        heroVisual.classList.toggle('active');
+        toggleHero(e);
       }
     });
+
+    // Close companions when clicking/tapping anywhere outside heroVisual
+    document.addEventListener('click', (e) => {
+      if (Date.now() - lastHeroToggle < 200) return;
+      if (!heroVisual.contains(e.target)) {
+        closeHero();
+      }
+    });
+
+    document.addEventListener('touchend', (e) => {
+      if (Date.now() - lastHeroToggle < 200) return;
+      if (e.target && !heroVisual.contains(e.target)) {
+        closeHero();
+      }
+    }, { passive: true });
   }
 
   /* ==========================================================================
@@ -1954,7 +2003,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userScrollTimeout) clearTimeout(userScrollTimeout);
     userScrollTimeout = setTimeout(() => {
       isUserInteractingWithLeaderboard = false;
-    }, 2500);
+    }, 5000);
   }
 
   function scrollToCurrentPlayer(force = false) {
@@ -1994,9 +2043,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableWrap = document.querySelector('.leaderboard-table-wrap');
     if (!tableWrap || tableWrap.dataset.scrollListenersAttached) return;
 
+    tableWrap.addEventListener('scroll', markUserInteracting, { passive: true });
     tableWrap.addEventListener('wheel', markUserInteracting, { passive: true });
     tableWrap.addEventListener('touchstart', markUserInteracting, { passive: true });
     tableWrap.addEventListener('touchmove', markUserInteracting, { passive: true });
+    tableWrap.addEventListener('touchend', markUserInteracting, { passive: true });
     tableWrap.addEventListener('pointerdown', markUserInteracting, { passive: true });
     tableWrap.dataset.scrollListenersAttached = 'true';
   }
@@ -3285,29 +3336,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function adjustCardNamesFit() {
-    const nameEls = document.querySelectorAll('.pack-card .pack-card-name');
+    const nameEls = document.querySelectorAll('.pack-card .pack-card-name, .preview-mini-card .pack-card-name');
     nameEls.forEach((el) => {
       const header = el.parentElement;
       if (!header) return;
       const badge = header.querySelector('.pack-card-badge');
       if (!badge) return;
 
-      // Reset inline styles first so CSS container query defaults apply
-      el.style.fontSize = '';
-      el.style.letterSpacing = '';
+      // Reset inline styles first so CSS defaults apply
+      el.style.removeProperty('font-size');
+      el.style.removeProperty('letter-spacing');
 
       const headerWidth = header.clientWidth;
       const badgeWidth = badge.offsetWidth;
       const availableWidth = headerWidth - badgeWidth - 2;
 
       if (availableWidth > 0 && el.scrollWidth > availableWidth) {
-        let currentSize = parseFloat(window.getComputedStyle(el).fontSize) || 11;
-        while (el.scrollWidth > availableWidth && currentSize > 7.2) {
+        let currentSize = parseFloat(window.getComputedStyle(el).fontSize) || 10;
+        while (el.scrollWidth > availableWidth && currentSize > 5.5) {
           currentSize -= 0.25;
-          el.style.fontSize = currentSize.toFixed(1) + 'px';
+          el.style.setProperty('font-size', currentSize.toFixed(1) + 'px', 'important');
         }
         if (el.scrollWidth > availableWidth) {
-          el.style.letterSpacing = '-0.025em';
+          el.style.setProperty('letter-spacing', '-0.035em', 'important');
         }
       }
     });
@@ -3323,12 +3374,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const isCollected = collectedCards.includes(cardKey);
       slot.setAttribute("data-card", cardKey);
+      slot.setAttribute("data-collected", isCollected ? "true" : "false");
 
       if (isCollected) {
         slot.setAttribute("data-locked", "false");
         slot.setAttribute("aria-disabled", "false");
         slot.setAttribute("tabindex", "0");
-        slot.className = `pack-card revealed card-slot-${idx + 1} tier-${data.rarityTier}`;
+        slot.className = `pack-card revealed is-collected card-slot-${idx + 1} tier-${data.rarityTier}`;
         slot.setAttribute("title", `${data.name} [${data.rarityText}] (Terkumpul! Klik untuk melihat)`);
         slot.setAttribute("aria-label", `Kartu ${data.name} - ${data.rarityText}`);
         slot.innerHTML = buildCardFaceHtml(data, false);
@@ -3337,7 +3389,7 @@ document.addEventListener('DOMContentLoaded', () => {
         slot.removeAttribute("aria-disabled");
         slot.removeAttribute("tabindex");
         slot.removeAttribute("title");
-        slot.className = "pack-card";
+        slot.className = "pack-card is-unowned";
         slot.setAttribute("aria-label", "Slot kartu misteri belum terbuka");
         slot.innerHTML = `<span class="card-slot-q">?</span>`;
       }
@@ -3352,6 +3404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const isCollected = collectedCards.includes(cardKey);
       slot.setAttribute("data-card", cardKey);
+      slot.setAttribute("data-collected", isCollected ? "true" : "false");
       const statusClass = isCollected ? "is-collected" : "is-unowned";
       slot.className = `pack-card is-preview ${statusClass} card-slot-${idx + 1} tier-${data.rarityTier}`;
       slot.removeAttribute("tabindex");
@@ -3372,6 +3425,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const isCollected = collectedCards.includes(cardKey);
       slot.setAttribute("data-card", cardKey);
+      slot.setAttribute("data-collected", isCollected ? "true" : "false");
       const statusClass = isCollected ? "is-collected" : "is-unowned";
       slot.className = `preview-mini-card ${statusClass} card-slot-${idx + 1} tier-${data.rarityTier}`;
       slot.removeAttribute("tabindex");
@@ -3533,7 +3587,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const playCardsBtn = document.getElementById('btn-play-cards');
   if (playCardsBtn) {
     playCardsBtn.addEventListener('click', () => {
-      const bottomPanel = document.getElementById('hobbies-bottom-panel') || document.getElementById('mystery-cards-display');
+      // Pastikan tab berpindah ke "Buka Pack"
+      setActiveTab('pack', true);
+
+      const bottomPanel = document.getElementById('hobbies-bottom-panel') || document.getElementById('panel-pack') || document.getElementById('mystery-cards-display');
       if (bottomPanel) {
         bottomPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
@@ -4177,91 +4234,115 @@ document.addEventListener('DOMContentLoaded', () => {
     if (flipbookBadge) {
       flipbookBadge.textContent = project.type || '';
     }
+    const keywordBox = flipbookDialog ? flipbookDialog.querySelector('.project-dialog-keyword-box') : null;
     if (flipbookKeywordText) {
-      flipbookKeywordText.textContent = project.keywords || 'Typography, Typeface, Lato, Aleo, Book, Sans Serif, Serif';
+      if (project.keywords && project.keywords.trim()) {
+        flipbookKeywordText.textContent = project.keywords.trim();
+        if (keywordBox) {
+          keywordBox.style.display = '';
+        }
+      } else {
+        flipbookKeywordText.textContent = '';
+        if (keywordBox) {
+          keywordBox.style.display = 'none';
+        }
+      }
     }
     if (flipbookSubtitle) {
-      if (slide && slide.subtitle) {
+      if (slide && slide.subtitle && slide.subtitle.trim()) {
+        flipbookSubtitle.style.display = '';
         flipbookSubtitle.style.visibility = 'visible';
-        flipbookSubtitle.textContent = slide.subtitle;
+        flipbookSubtitle.textContent = slide.subtitle.trim();
       } else {
+        flipbookSubtitle.style.display = 'none';
         flipbookSubtitle.style.visibility = 'hidden';
         flipbookSubtitle.textContent = '';
       }
     }
     if (flipbookDesc) {
       const activeDesc = (slide && slide.desc) ? slide.desc : (project.desc || '');
-      flipbookDesc.textContent = activeDesc;
-      flipbookDesc.scrollTop = 0;
-      flipbookDesc.style.visibility = activeDesc ? 'visible' : 'hidden';
-    }
-    if (flipbookDialog) {
-      const dialogContent = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (dialogContent) {
-        dialogContent.scrollTop = 0;
-      }
-    }
-    if (flipbookNo) {
-      flipbookNo.textContent = project.no || `No.00${projectIdx + 1}`;
-    }
-
-    if (flipbookSlideCounter) {
-      flipbookSlideCounter.textContent = `${slideIdx + 1} / ${totalSlides}`;
-    }
-
-    if (flipbookDialog) {
-      if (totalSlides > 1) {
-        flipbookDialog.classList.add('has-multiple-slides');
+      if (activeDesc && activeDesc.trim()) {
+        flipbookDesc.style.display = '';
+        flipbookDesc.style.visibility = 'visible';
+        flipbookDesc.textContent = activeDesc.trim();
+        flipbookDesc.scrollTop = 0;
       } else {
-        flipbookDialog.classList.remove('has-multiple-slides');
-      }
-
-      if (slide.type === 'flipbook') {
-        flipbookDialog.classList.add('is-flipbook-slide');
-        flipbookDialog.classList.remove('is-image-slide');
-        flipbookDialog.classList.remove('is-video-slide');
-      } else if (slide.type === 'video') {
-        flipbookDialog.classList.remove('is-flipbook-slide');
-        flipbookDialog.classList.remove('is-image-slide');
-        flipbookDialog.classList.add('is-video-slide');
-      } else {
-        flipbookDialog.classList.remove('is-flipbook-slide');
-        flipbookDialog.classList.remove('is-video-slide');
-        flipbookDialog.classList.add('is-image-slide');
+        flipbookDesc.style.display = 'none';
+        flipbookDesc.style.visibility = 'hidden';
+        flipbookDesc.textContent = '';
       }
     }
-
-    const fallbackWrapper = flipbookDialog ? flipbookDialog.querySelector('.flipbook-fallback-wrapper') : null;
-    if (fallbackWrapper && flipbookFallbackLink) {
-      const projectHasFlipbook = Array.isArray(project.slides) && project.slides.some(s => s.type === 'flipbook');
-      if (projectHasFlipbook && slide && slide.type === 'flipbook') {
-        fallbackWrapper.classList.remove('is-hidden');
-        fallbackWrapper.classList.remove('is-removed');
-        flipbookFallbackLink.removeAttribute('tabindex');
-        flipbookFallbackLink.href = slide.fallbackUrl || (slide.fbId ? `https://flipbook.so/flip/${slide.fbId}` : '#');
-        const linkSpan = flipbookFallbackLink.querySelector('span');
-        if (linkSpan) {
-          linkSpan.textContent = 'Tidak muncul? Buka flipbook di tab baru';
+      if (flipbookDialog) {
+        const dialogContent = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (dialogContent) {
+          dialogContent.scrollTop = 0;
         }
-      } else {
-        fallbackWrapper.classList.add('is-hidden');
-        fallbackWrapper.classList.remove('is-removed');
-        flipbookFallbackLink.setAttribute('tabindex', '-1');
       }
-    }
-
-    if (flipbookIframeContainer) {
-      const existingVideo = flipbookIframeContainer.querySelector('video');
-      if (existingVideo && typeof existingVideo.pause === 'function') {
-        try {
-          existingVideo.pause();
-        } catch (e) { }
+      if (flipbookNo) {
+        flipbookNo.textContent = project.no || `No.00${projectIdx + 1}`;
       }
 
-      if (slide.type === 'flipbook') {
-        const embedUrl = `https://flipbook.so/embed/${encodeURIComponent(slide.fbId)}`;
-        const safeTitle = (project.title || 'Flipbook').replace(/"/g, '&quot;');
-        flipbookIframeContainer.innerHTML = `
+      if (flipbookSlideCounter) {
+        flipbookSlideCounter.textContent = `${slideIdx + 1} / ${totalSlides}`;
+      }
+
+      if (flipbookDialog) {
+        if (totalSlides > 1) {
+          flipbookDialog.classList.add('has-multiple-slides');
+        } else {
+          flipbookDialog.classList.remove('has-multiple-slides');
+        }
+
+        if (slide.type === 'flipbook') {
+          flipbookDialog.classList.add('is-flipbook-slide');
+          flipbookDialog.classList.remove('is-image-slide');
+          flipbookDialog.classList.remove('is-video-slide');
+        } else if (slide.type === 'video') {
+          flipbookDialog.classList.remove('is-flipbook-slide');
+          flipbookDialog.classList.remove('is-image-slide');
+          flipbookDialog.classList.add('is-video-slide');
+        } else {
+          flipbookDialog.classList.remove('is-flipbook-slide');
+          flipbookDialog.classList.remove('is-video-slide');
+          flipbookDialog.classList.add('is-image-slide');
+        }
+      }
+
+      const fallbackWrapper = flipbookDialog ? flipbookDialog.querySelector('.flipbook-fallback-wrapper') : null;
+      if (fallbackWrapper && flipbookFallbackLink) {
+        const projectHasFlipbook = Array.isArray(project.slides) && project.slides.some(s => s.type === 'flipbook');
+        if (projectHasFlipbook && slide && slide.type === 'flipbook') {
+          fallbackWrapper.classList.remove('is-hidden');
+          fallbackWrapper.classList.remove('is-removed');
+          flipbookFallbackLink.removeAttribute('tabindex');
+          flipbookFallbackLink.href = slide.fallbackUrl || (slide.fbId ? `https://flipbook.so/flip/${slide.fbId}` : '#');
+          const linkSpan = flipbookFallbackLink.querySelector('span');
+          if (linkSpan) {
+            linkSpan.textContent = 'Tidak muncul? Buka flipbook di tab baru';
+          }
+        } else {
+          fallbackWrapper.classList.add('is-hidden');
+          if (projectHasFlipbook) {
+            fallbackWrapper.classList.remove('is-removed');
+          } else {
+            fallbackWrapper.classList.add('is-removed');
+          }
+          flipbookFallbackLink.setAttribute('tabindex', '-1');
+        }
+      }
+
+      if (flipbookIframeContainer) {
+        const existingVideo = flipbookIframeContainer.querySelector('video');
+        if (existingVideo && typeof existingVideo.pause === 'function') {
+          try {
+            existingVideo.pause();
+          } catch (e) { }
+        }
+
+        if (slide.type === 'flipbook') {
+          const embedUrl = `https://flipbook.so/embed/${encodeURIComponent(slide.fbId)}`;
+          const safeTitle = (project.title || 'Flipbook').replace(/"/g, '&quot;');
+          flipbookIframeContainer.innerHTML = `
           <iframe
             src="${embedUrl}"
             class="flipbook-iframe"
@@ -4273,16 +4354,16 @@ document.addEventListener('DOMContentLoaded', () => {
             title="${safeTitle}">
           </iframe>
         `;
-        const iframeEl = flipbookIframeContainer.querySelector('.flipbook-iframe');
-        if (iframeEl) {
-          iframeEl.addEventListener('load', () => {
-            try {
-              iframeEl.focus();
-            } catch (_) { }
-          });
-        }
-      } else if (slide.type === 'video' && slide.src) {
-        flipbookIframeContainer.innerHTML = `
+          const iframeEl = flipbookIframeContainer.querySelector('.flipbook-iframe');
+          if (iframeEl) {
+            iframeEl.addEventListener('load', () => {
+              try {
+                iframeEl.focus();
+              } catch (_) { }
+            });
+          }
+        } else if (slide.type === 'video' && slide.src) {
+          flipbookIframeContainer.innerHTML = `
           <video
             src="${slide.src}"
             class="flipbook-slide-video"
@@ -4296,8 +4377,8 @@ document.addEventListener('DOMContentLoaded', () => {
             Browser Anda tidak mendukung pemutaran video ini.
           </video>
         `;
-      } else if (slide.type === 'image' && slide.src) {
-        flipbookIframeContainer.innerHTML = `
+        } else if (slide.type === 'image' && slide.src) {
+          flipbookIframeContainer.innerHTML = `
           <img
             src="${slide.src}"
             alt="${slide.alt ? slide.alt.replace(/"/g, '&quot;') : (project.title || 'Project Artwork')}"
@@ -4306,1099 +4387,1206 @@ document.addEventListener('DOMContentLoaded', () => {
             decoding="async"
             draggable="false">
         `;
-      } else {
-        flipbookIframeContainer.innerHTML = `
+        } else {
+          flipbookIframeContainer.innerHTML = `
           <div class="flipbook-placeholder-inner"></div>
         `;
-      }
-    }
-  }
-
-  let savedPageScrollY = 0;
-
-  function openProjectModalByIndex(projectIdx, startSlideIdx = 0) {
-    if (projectIdx < 0 || projectIdx >= PROJECTS_DATA.length) {
-      projectIdx = 0;
-    }
-    const project = PROJECTS_DATA[projectIdx];
-    if (!project) return;
-    currentProjectIndex = projectIdx;
-    currentSlideIndex = startSlideIdx;
-
-    // Save exact scroll position before opening dialog (or calculate from project section)
-    const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-    if (currentY > 0) {
-      savedPageScrollY = currentY;
-    } else {
-      const projectSec = document.getElementById('project');
-      if (projectSec) {
-        savedPageScrollY = projectSec.offsetTop - 70;
-      }
-    }
-
-    renderSlide(currentProjectIndex, currentSlideIndex);
-
-    if (flipbookDialog) {
-      try {
-        if (!flipbookDialog.open) {
-          if (typeof flipbookDialog.showModal === 'function') {
-            flipbookDialog.showModal();
-          } else {
-            flipbookDialog.setAttribute('open', '');
-          }
         }
-      } catch (err) {
-        try {
-          flipbookDialog.setAttribute('open', '');
-        } catch (e) { }
       }
-      document.body.classList.add('flipbook-open');
+    }
 
-      // Preserve scroll position so it stays at the projects section
+    let savedPageScrollY = 0;
+
+    function openProjectModalByIndex(projectIdx, startSlideIdx = 0) {
+      if (projectIdx < 0 || projectIdx >= PROJECTS_DATA.length) {
+        projectIdx = 0;
+      }
+      const project = PROJECTS_DATA[projectIdx];
+      if (!project) return;
+      currentProjectIndex = projectIdx;
+      currentSlideIndex = startSlideIdx;
+
+      // Save exact scroll position before opening dialog (or calculate from project section)
+      const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (currentY > 0) {
+        savedPageScrollY = currentY;
+      } else {
+        const projectSec = document.getElementById('project');
+        if (projectSec) {
+          savedPageScrollY = projectSec.offsetTop - 70;
+        }
+      }
+
+      renderSlide(currentProjectIndex, currentSlideIndex);
+
+      if (flipbookDialog) {
+        try {
+          if (!flipbookDialog.open) {
+            if (typeof flipbookDialog.showModal === 'function') {
+              flipbookDialog.showModal();
+            } else {
+              flipbookDialog.setAttribute('open', '');
+            }
+          }
+        } catch (err) {
+          try {
+            flipbookDialog.setAttribute('open', '');
+          } catch (e) { }
+        }
+        document.body.classList.add('flipbook-open');
+
+        // Preserve scroll position so it stays at the projects section
+        if (savedPageScrollY > 0) {
+          window.scrollTo({ top: savedPageScrollY, left: 0, behavior: 'instant' });
+        }
+
+        try {
+          sessionStorage.setItem('portfolio_last_section', 'project');
+          sessionStorage.setItem('portfolio_last_scroll_y', String(Math.round(savedPageScrollY)));
+        } catch (e) { }
+        setActiveLink('project', false);
+      }
+    }
+
+    function closeFlipbookDialog() {
+      if (!flipbookDialog) return;
+
+      if (flipbookIframeContainer) {
+        const existingVideo = flipbookIframeContainer.querySelector('video');
+        if (existingVideo && typeof existingVideo.pause === 'function') {
+          try {
+            existingVideo.pause();
+          } catch (e) { }
+        }
+        flipbookIframeContainer.innerHTML = '';
+      }
+
+      if (typeof flipbookDialog.close === 'function') {
+        try {
+          flipbookDialog.close();
+        } catch (err) {
+          flipbookDialog.removeAttribute('open');
+        }
+      } else {
+        flipbookDialog.removeAttribute('open');
+      }
+      document.body.classList.remove('flipbook-open');
+
+      // Restore exact scroll position to stay at the projects section
       if (savedPageScrollY > 0) {
         window.scrollTo({ top: savedPageScrollY, left: 0, behavior: 'instant' });
       }
-
-      try {
-        sessionStorage.setItem('portfolio_last_section', 'project');
-        sessionStorage.setItem('portfolio_last_scroll_y', String(Math.round(savedPageScrollY)));
-      } catch (e) { }
       setActiveLink('project', false);
     }
-  }
 
-  function closeFlipbookDialog() {
-    if (!flipbookDialog) return;
-
-    if (flipbookIframeContainer) {
-      const existingVideo = flipbookIframeContainer.querySelector('video');
-      if (existingVideo && typeof existingVideo.pause === 'function') {
-        try {
-          existingVideo.pause();
-        } catch (e) { }
+    function openFlipbookFromElement(el) {
+      if (!el) return;
+      const card = el.closest('.project-card');
+      let projectIdx = 0;
+      if (card && card.hasAttribute('data-project-index')) {
+        projectIdx = parseInt(card.getAttribute('data-project-index'), 10) || 0;
+      } else {
+        const fbBtn = el.hasAttribute('data-fb') ? el : el.closest('[data-fb]') || el.querySelector('[data-fb]');
+        if (fbBtn) {
+          const fbId = fbBtn.getAttribute('data-fb');
+          const foundIdx = PROJECTS_DATA.findIndex(p => p.slides && p.slides.some(s => s.fbId === fbId));
+          if (foundIdx !== -1) projectIdx = foundIdx;
+        }
       }
-      flipbookIframeContainer.innerHTML = '';
+      openProjectModalByIndex(projectIdx, 0);
     }
 
-    if (typeof flipbookDialog.close === 'function') {
-      try {
-        flipbookDialog.close();
-      } catch (err) {
-        flipbookDialog.removeAttribute('open');
-      }
-    } else {
-      flipbookDialog.removeAttribute('open');
+    if (btnPrevSlide) {
+      btnPrevSlide.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        renderSlide(currentProjectIndex, currentSlideIndex - 1);
+      });
     }
-    document.body.classList.remove('flipbook-open');
 
-    // Restore exact scroll position to stay at the projects section
-    if (savedPageScrollY > 0) {
-      window.scrollTo({ top: savedPageScrollY, left: 0, behavior: 'instant' });
+    if (btnNextSlide) {
+      btnNextSlide.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        renderSlide(currentProjectIndex, currentSlideIndex + 1);
+      });
     }
-    setActiveLink('project', false);
-  }
 
-  function openFlipbookFromElement(el) {
-    if (!el) return;
-    const card = el.closest('.project-card');
-    let projectIdx = 0;
-    if (card && card.hasAttribute('data-project-index')) {
-      projectIdx = parseInt(card.getAttribute('data-project-index'), 10) || 0;
-    } else {
-      const fbBtn = el.hasAttribute('data-fb') ? el : el.closest('[data-fb]') || el.querySelector('[data-fb]');
-      if (fbBtn) {
-        const fbId = fbBtn.getAttribute('data-fb');
-        const foundIdx = PROJECTS_DATA.findIndex(p => p.slides && p.slides.some(s => s.fbId === fbId));
-        if (foundIdx !== -1) projectIdx = foundIdx;
-      }
-    }
-    openProjectModalByIndex(projectIdx, 0);
-  }
-
-  if (btnPrevSlide) {
-    btnPrevSlide.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      renderSlide(currentProjectIndex, currentSlideIndex - 1);
-    });
-  }
-
-  if (btnNextSlide) {
-    btnNextSlide.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      renderSlide(currentProjectIndex, currentSlideIndex + 1);
-    });
-  }
-
-  window.addEventListener('keydown', (e) => {
-    if (!flipbookDialog || (!flipbookDialog.open && !flipbookDialog.hasAttribute('open'))) return;
-    // When viewing a flipbook, allow keyboard arrow keys to turn pages inside the digital book
-    if (flipbookDialog.classList.contains('is-flipbook-slide')) {
-      const iframe = flipbookDialog.querySelector('.flipbook-iframe');
-      if (iframe && document.activeElement !== iframe) {
-        try {
-          iframe.focus();
-        } catch (_) {}
-      }
-      return;
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      renderSlide(currentProjectIndex, currentSlideIndex + 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      renderSlide(currentProjectIndex, currentSlideIndex - 1);
-    }
-  });
-
-  if (btnCloseFlipbook) {
-    btnCloseFlipbook.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeFlipbookDialog();
-    });
-  }
-
-  if (flipbookDialog) {
-    // Click outside popup to close (clicking backdrop / outside content box)
-    flipbookDialog.addEventListener('click', (e) => {
-      if (e.target.closest('#flipbook-prev-btn, #flipbook-next-btn, .flipbook-nav-btn')) {
+    window.addEventListener('keydown', (e) => {
+      if (!flipbookDialog || (!flipbookDialog.open && !flipbookDialog.hasAttribute('open'))) return;
+      // When viewing a flipbook, allow keyboard arrow keys to turn pages inside the digital book
+      if (flipbookDialog.classList.contains('is-flipbook-slide')) {
+        const iframe = flipbookDialog.querySelector('.flipbook-iframe');
+        if (iframe && document.activeElement !== iframe) {
+          try {
+            iframe.focus();
+          } catch (_) { }
+        }
         return;
       }
-      const content = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (content && !content.contains(e.target)) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderSlide(currentProjectIndex, currentSlideIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderSlide(currentProjectIndex, currentSlideIndex - 1);
+      }
+    });
+
+    if (btnCloseFlipbook) {
+      btnCloseFlipbook.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeFlipbookDialog();
+      });
+    }
+
+    if (flipbookDialog) {
+      // Click outside popup to close (clicking backdrop / outside content box)
+      flipbookDialog.addEventListener('click', (e) => {
+        if (e.target.closest('#flipbook-prev-btn, #flipbook-next-btn, .flipbook-nav-btn')) {
+          return;
+        }
+        const content = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (content && !content.contains(e.target)) {
+          closeFlipbookDialog();
+        }
+      });
+
+      // Native cancel event when Escape key is pressed
+      flipbookDialog.addEventListener('cancel', () => {
+        closeFlipbookDialog();
+      });
+
+      // Prevent background scrolling when mouse wheel or touch moves on dialog or backdrop
+      flipbookDialog.addEventListener('wheel', (e) => {
+        const content = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (content && content.contains(e.target)) {
+          const isScrollable = content.scrollHeight > content.clientHeight;
+          if (!isScrollable) {
+            e.preventDefault();
+          }
+        } else {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      flipbookDialog.addEventListener('touchmove', (e) => {
+        const content = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (content && content.contains(e.target)) {
+          const isScrollable = content.scrollHeight > content.clientHeight;
+          if (!isScrollable) {
+            e.preventDefault();
+          }
+        } else {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    }
+
+    window.addEventListener('wheel', (e) => {
+      if (flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
+        const content = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (!content || !content.contains(e.target) || content.scrollHeight <= content.clientHeight) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
+        const content = flipbookDialog.querySelector('.flipbook-dialog-content');
+        if (!content || !content.contains(e.target) || content.scrollHeight <= content.clientHeight) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+
+    function populateProjectModal(projectIdx) {
+      const data = PROJECTS_DATA[projectIdx] || PROJECTS_DATA[0];
+      const showcaseImg = document.getElementById('showcase-img');
+      const showcaseTitle = document.getElementById('showcase-title');
+      const showcaseBadge = document.getElementById('showcase-badge');
+      const showcaseDesc = document.getElementById('showcase-desc');
+      const showcaseTools = document.getElementById('showcase-tools');
+
+      if (showcaseImg) {
+        showcaseImg.src = data.image;
+        showcaseImg.alt = data.title;
+      }
+      if (showcaseTitle) showcaseTitle.textContent = data.title;
+      if (showcaseBadge) showcaseBadge.textContent = data.type;
+      if (showcaseDesc) showcaseDesc.textContent = data.desc;
+      if (showcaseTools && Array.isArray(data.tools)) {
+        showcaseTools.innerHTML = data.tools
+          .map(tool => `<span class="showcase-tool-tag">${tool}</span>`)
+          .join('');
+      }
+    }
+
+    function openProjectModal(index) {
+      openProjectModalByIndex(index, 0);
+    }
+
+    function closeProjectModal() {
+      if (projectModal) {
+        projectModal.classList.remove('active');
+        projectModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Hook all project cards in the grid with interactive 3D tilt, slide/drag, and shiny glare ("mengkilap") animation
+    const projectCards = document.querySelectorAll('.project-card');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    projectCards.forEach((card, idx) => {
+      const projectIdx = card.getAttribute('data-project-index') !== null && !isNaN(parseInt(card.getAttribute('data-project-index'), 10))
+        ? parseInt(card.getAttribute('data-project-index'), 10)
+        : idx;
+      card.setAttribute('data-project-index', projectIdx);
+
+      let isPointerDown = false;
+      let startX = 0;
+      let startY = 0;
+      let isTouchDrag = false;
+      let rafId = null;
+
+      const resetCard = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        card.style.transition = 'transform 0.55s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.55s ease';
+        card.style.transform = 'perspective(1800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        card.style.boxShadow = '';
+        card.style.setProperty('--glare-opacity', '0');
+        card.style.setProperty('--glare-x', '0px');
+        card.style.setProperty('--glare-y', '0px');
+      };
+
+      const updateTilt = (clientX, clientY, activeDragging = false) => {
+        if (prefersReducedMotion.matches) return;
+        const rect = card.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+
+        const xRatio = x / rect.width;
+        const yRatio = y / rect.height;
+
+        const offsetX = (xRatio - 0.5) * 2; // -1 (left) to 1 (right)
+        const offsetY = (yRatio - 0.5) * 2; // -1 (top) to 1 (bottom)
+
+        // Gentle, subtle tilt angle (tidak terlalu dalam / refined 3D depth)
+        const maxTilt = activeDragging ? 8.5 : 6;
+        const rotX = -offsetY * maxTilt;
+        const rotY = offsetX * maxTilt;
+        const scale = activeDragging ? 1.025 : 1.018;
+
+        const shadowX = -offsetX * 14;
+        const shadowY = -offsetY * 14 + 10;
+        const shadowBlur = 20 + Math.abs(offsetX + offsetY) * 4;
+
+        // Hardware-accelerated glare position that physically tracks the cursor
+        const glareX = (offsetX * (rect.width * 0.45)).toFixed(1);
+        const glareY = (offsetY * (rect.height * 0.45)).toFixed(1);
+
+        // Subtle dynamic angle tilt following motion (118deg to 126deg)
+        const beamAngle = (122 + offsetX * 4).toFixed(1);
+
+        const isMobileNoShadow = window.matchMedia('(max-width: 767px), ((max-width: 932px) and (orientation: landscape))').matches;
+
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          card.style.transition = 'transform 0.08s ease-out, box-shadow 0.08s ease-out';
+          card.style.transform = `perspective(1800px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`;
+          card.style.boxShadow = isMobileNoShadow ? 'none' : `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px rgba(100, 160, 245, 0.32), 0 8px 20px rgba(15, 41, 74, 0.1)`;
+          card.style.setProperty('--glare-x', `${glareX}px`);
+          card.style.setProperty('--glare-y', `${glareY}px`);
+          card.style.setProperty('--beam-angle', `${beamAngle}deg`);
+          card.style.setProperty('--glare-opacity', activeDragging ? '0.94' : '0.88');
+        });
+      };
+
+      // Pointer events (handles mouse hover & click tilt smoothly)
+      card.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          updateTilt(e.clientX, e.clientY, false);
+        }
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') {
+          updateTilt(e.clientX, e.clientY, isPointerDown);
+        }
+      });
+
+      card.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        isTouchDrag = false;
+        if (e.pointerType === 'mouse') {
+          updateTilt(e.clientX, e.clientY, true);
+        }
+      });
+
+      card.addEventListener('pointerup', () => {
+        isPointerDown = false;
+        resetCard();
+      });
+
+      card.addEventListener('pointercancel', () => {
+        isPointerDown = false;
+        isTouchDrag = false;
+        resetCard();
+      });
+
+      card.addEventListener('pointerleave', () => {
+        isPointerDown = false;
+        isTouchDrag = false;
+        resetCard();
+      });
+
+      // Touch support for mobile swipe gesture detection in slider
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          isTouchDrag = false;
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dx) > 15 || Math.abs(dy) > 15) {
+            isTouchDrag = true;
+          }
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchend', () => {
+        setTimeout(() => {
+          isTouchDrag = false;
+        }, 100);
+      });
+
+      card.addEventListener('click', (e) => {
+        if (isTouchDrag) {
+          isTouchDrag = false;
+          return;
+        }
+        e.preventDefault();
+        resetCard();
+        openProjectModalByIndex(projectIdx, 0);
+      });
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          resetCard();
+          openProjectModalByIndex(projectIdx, 0);
+        }
+      });
+    });
+
+    // Global delegated click handler for any standalone [data-fb] buttons outside cards
+    document.addEventListener('click', (e) => {
+      const fbBtn = e.target.closest('[data-fb]');
+      if (fbBtn && !fbBtn.closest('.project-card')) {
+        e.preventDefault();
+        openFlipbookFromElement(fbBtn);
+      }
+    });
+
+    if (btnCloseProjectModal) btnCloseProjectModal.addEventListener('click', closeProjectModal);
+    if (projectModalBackdrop) projectModalBackdrop.addEventListener('click', closeProjectModal);
+
+    if (projectModal) {
+      projectModal.addEventListener('click', (e) => {
+        const isCardOrInteractive = e.target.closest('.project-showcase-panel, .project-modal-close');
+        if (!isCardOrInteractive) {
+          closeProjectModal();
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && projectModal && projectModal.classList.contains('active')) {
+        closeProjectModal();
+      }
+      if (e.key === 'Escape' && flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
         closeFlipbookDialog();
       }
     });
 
-    // Native cancel event when Escape key is pressed
-    flipbookDialog.addEventListener('cancel', () => {
-      closeFlipbookDialog();
-    });
-
-    // Prevent background scrolling when mouse wheel or touch moves on dialog or backdrop
-    flipbookDialog.addEventListener('wheel', (e) => {
-      const content = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (content && content.contains(e.target)) {
-        const isScrollable = content.scrollHeight > content.clientHeight;
-        if (!isScrollable) {
+    /* ==========================================================================
+       Project Images Protection (Exclusively for Project Section & Modals)
+       - Prevents context menu (Save image as..., Copy image)
+       - Prevents drag-and-drop saving of photos
+       - Exclusively scoped to #project and project modal dialogs (#flipbook-dialog, #project-card-modal)
+       ========================================================================== */
+    const projectSecEl = document.getElementById('project');
+    if (projectSecEl) {
+      projectSecEl.addEventListener('contextmenu', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.card-thumb, .project-card, .project-pokemon')) {
           e.preventDefault();
+          return false;
         }
-      } else {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    flipbookDialog.addEventListener('touchmove', (e) => {
-      const content = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (content && content.contains(e.target)) {
-        const isScrollable = content.scrollHeight > content.clientHeight;
-        if (!isScrollable) {
-          e.preventDefault();
-        }
-      } else {
-        e.preventDefault();
-      }
-    }, { passive: false });
-  }
-
-  window.addEventListener('wheel', (e) => {
-    if (flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
-      const content = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (!content || !content.contains(e.target) || content.scrollHeight <= content.clientHeight) {
-        e.preventDefault();
-      }
-    }
-  }, { passive: false });
-
-  window.addEventListener('touchmove', (e) => {
-    if (flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
-      const content = flipbookDialog.querySelector('.flipbook-dialog-content');
-      if (!content || !content.contains(e.target) || content.scrollHeight <= content.clientHeight) {
-        e.preventDefault();
-      }
-    }
-  }, { passive: false });
-
-  function populateProjectModal(projectIdx) {
-    const data = PROJECTS_DATA[projectIdx] || PROJECTS_DATA[0];
-    const showcaseImg = document.getElementById('showcase-img');
-    const showcaseTitle = document.getElementById('showcase-title');
-    const showcaseBadge = document.getElementById('showcase-badge');
-    const showcaseDesc = document.getElementById('showcase-desc');
-    const showcaseTools = document.getElementById('showcase-tools');
-
-    if (showcaseImg) {
-      showcaseImg.src = data.image;
-      showcaseImg.alt = data.title;
-    }
-    if (showcaseTitle) showcaseTitle.textContent = data.title;
-    if (showcaseBadge) showcaseBadge.textContent = data.type;
-    if (showcaseDesc) showcaseDesc.textContent = data.desc;
-    if (showcaseTools && Array.isArray(data.tools)) {
-      showcaseTools.innerHTML = data.tools
-        .map(tool => `<span class="showcase-tool-tag">${tool}</span>`)
-        .join('');
-    }
-  }
-
-  function openProjectModal(index) {
-    openProjectModalByIndex(index, 0);
-  }
-
-  function closeProjectModal() {
-    if (projectModal) {
-      projectModal.classList.remove('active');
-      projectModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-  }
-
-  // Hook all project cards in the grid with interactive 3D tilt, slide/drag, and shiny glare ("mengkilap") animation
-  const projectCards = document.querySelectorAll('.project-card');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  projectCards.forEach((card, idx) => {
-    const projectIdx = card.getAttribute('data-project-index') !== null && !isNaN(parseInt(card.getAttribute('data-project-index'), 10))
-      ? parseInt(card.getAttribute('data-project-index'), 10)
-      : idx;
-    card.setAttribute('data-project-index', projectIdx);
-
-    let isPointerDown = false;
-    let startX = 0;
-    let startY = 0;
-    let isTouchDrag = false;
-    let rafId = null;
-
-    const resetCard = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      card.style.transition = 'transform 0.55s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.55s ease';
-      card.style.transform = 'perspective(1800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      card.style.boxShadow = '';
-      card.style.setProperty('--glare-opacity', '0');
-      card.style.setProperty('--glare-x', '0px');
-      card.style.setProperty('--glare-y', '0px');
-    };
-
-    const updateTilt = (clientX, clientY, activeDragging = false) => {
-      if (prefersReducedMotion.matches) return;
-      const rect = card.getBoundingClientRect();
-      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
-      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
-
-      const xRatio = x / rect.width;
-      const yRatio = y / rect.height;
-
-      const offsetX = (xRatio - 0.5) * 2; // -1 (left) to 1 (right)
-      const offsetY = (yRatio - 0.5) * 2; // -1 (top) to 1 (bottom)
-
-      // Gentle, subtle tilt angle (tidak terlalu dalam / refined 3D depth)
-      const maxTilt = activeDragging ? 8.5 : 6;
-      const rotX = -offsetY * maxTilt;
-      const rotY = offsetX * maxTilt;
-      const scale = activeDragging ? 1.025 : 1.018;
-
-      const shadowX = -offsetX * 14;
-      const shadowY = -offsetY * 14 + 10;
-      const shadowBlur = 20 + Math.abs(offsetX + offsetY) * 4;
-
-      // Hardware-accelerated glare position that physically tracks the cursor
-      const glareX = (offsetX * (rect.width * 0.45)).toFixed(1);
-      const glareY = (offsetY * (rect.height * 0.45)).toFixed(1);
-
-      // Subtle dynamic angle tilt following motion (118deg to 126deg)
-      const beamAngle = (122 + offsetX * 4).toFixed(1);
-
-      const isMobileNoShadow = window.matchMedia('(max-width: 767px), ((max-width: 932px) and (orientation: landscape))').matches;
-
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        card.style.transition = 'transform 0.08s ease-out, box-shadow 0.08s ease-out';
-        card.style.transform = `perspective(1800px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`;
-        card.style.boxShadow = isMobileNoShadow ? 'none' : `${shadowX.toFixed(1)}px ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px rgba(100, 160, 245, 0.32), 0 8px 20px rgba(15, 41, 74, 0.1)`;
-        card.style.setProperty('--glare-x', `${glareX}px`);
-        card.style.setProperty('--glare-y', `${glareY}px`);
-        card.style.setProperty('--beam-angle', `${beamAngle}deg`);
-        card.style.setProperty('--glare-opacity', activeDragging ? '0.94' : '0.88');
       });
-    };
 
-    // Pointer events (handles mouse hover & click tilt smoothly)
-    card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') {
-        updateTilt(e.clientX, e.clientY, false);
-      }
-    });
-
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse') {
-        updateTilt(e.clientX, e.clientY, isPointerDown);
-      }
-    });
-
-    card.addEventListener('pointerdown', (e) => {
-      isPointerDown = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      isTouchDrag = false;
-      if (e.pointerType === 'mouse') {
-        updateTilt(e.clientX, e.clientY, true);
-      }
-    });
-
-    card.addEventListener('pointerup', () => {
-      isPointerDown = false;
-      resetCard();
-    });
-
-    card.addEventListener('pointercancel', () => {
-      isPointerDown = false;
-      isTouchDrag = false;
-      resetCard();
-    });
-
-    card.addEventListener('pointerleave', () => {
-      isPointerDown = false;
-      isTouchDrag = false;
-      resetCard();
-    });
-
-    // Touch support for mobile swipe gesture detection in slider
-    card.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        isTouchDrag = false;
-      }
-    }, { passive: true });
-
-    card.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) {
-        const dx = e.touches[0].clientX - startX;
-        if (Math.abs(dx) > 30) {
-          isTouchDrag = true;
+      projectSecEl.addEventListener('dragstart', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.card-thumb, .project-card, .project-pokemon')) {
+          e.preventDefault();
+          return false;
         }
-      }
-    }, { passive: true });
+      });
+    }
 
-    card.addEventListener('touchend', () => {
-      setTimeout(() => {
-        isTouchDrag = false;
-      }, 80);
-    });
-
-    card.addEventListener('click', (e) => {
-      if (isTouchDrag) {
-        isTouchDrag = false;
-        return;
-      }
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        const isThumb = e.target.closest('.card-thumb, .card-thumb-btn, [data-fb]');
-        if (!isThumb) {
-          const wrapper = card.closest('.project-card-wrapper');
-          if (wrapper) {
-            wrapper.classList.toggle('peek-full');
-          }
-          return;
+    if (flipbookDialog) {
+      flipbookDialog.addEventListener('contextmenu', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.flipbook-thumb-frame, .flipbook-iframe-container')) {
+          e.preventDefault();
+          return false;
         }
-      }
-      e.preventDefault();
-      resetCard();
-      openProjectModalByIndex(projectIdx, 0);
-    });
+      });
 
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        resetCard();
-        openProjectModalByIndex(projectIdx, 0);
-      }
-    });
-  });
-
-  // Global delegated click handler for any standalone [data-fb] buttons outside cards
-  document.addEventListener('click', (e) => {
-    const fbBtn = e.target.closest('[data-fb]');
-    if (fbBtn && !fbBtn.closest('.project-card')) {
-      e.preventDefault();
-      openFlipbookFromElement(fbBtn);
+      flipbookDialog.addEventListener('dragstart', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.flipbook-thumb-frame, .flipbook-iframe-container')) {
+          e.preventDefault();
+          return false;
+        }
+      });
     }
-  });
 
-  if (btnCloseProjectModal) btnCloseProjectModal.addEventListener('click', closeProjectModal);
-  if (projectModalBackdrop) projectModalBackdrop.addEventListener('click', closeProjectModal);
+    if (projectModal) {
+      projectModal.addEventListener('contextmenu', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.project-showcase-panel, .showcase-img')) {
+          e.preventDefault();
+          return false;
+        }
+      });
 
-  if (projectModal) {
-    projectModal.addEventListener('click', (e) => {
-      const isCardOrInteractive = e.target.closest('.project-showcase-panel, .project-modal-close');
-      if (!isCardOrInteractive) {
-        closeProjectModal();
-      }
-    });
-  }
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && projectModal && projectModal.classList.contains('active')) {
-      closeProjectModal();
+      projectModal.addEventListener('dragstart', (e) => {
+        if (e.target.tagName === 'IMG' || e.target.closest('.project-showcase-panel, .showcase-img')) {
+          e.preventDefault();
+          return false;
+        }
+      });
     }
-    if (e.key === 'Escape' && flipbookDialog && (flipbookDialog.open || flipbookDialog.hasAttribute('open'))) {
-      closeFlipbookDialog();
+
+
+
+    /* ==========================================================================
+       Page Navigation Restoration & Initial Entry Manager
+       - On Refresh (Reload) Mobile & Desktop: Returns directly to the last visited place/section
+       - On First Mobile Entry: Lands cleanly on Home (#home)
+       ========================================================================== */
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
     }
-  });
 
-  /* ==========================================================================
-     Project Images Protection (Exclusively for Project Section & Modals)
-     - Prevents context menu (Save image as..., Copy image)
-     - Prevents drag-and-drop saving of photos
-     - Exclusively scoped to #project and project modal dialogs (#flipbook-dialog, #project-card-modal)
-     ========================================================================== */
-  const projectSecEl = document.getElementById('project');
-  if (projectSecEl) {
-    projectSecEl.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.card-thumb, .project-card, .project-pokemon')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    projectSecEl.addEventListener('dragstart', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.card-thumb, .project-card, .project-pokemon')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-  }
-
-  if (flipbookDialog) {
-    flipbookDialog.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.flipbook-thumb-frame, .flipbook-iframe-container')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    flipbookDialog.addEventListener('dragstart', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.flipbook-thumb-frame, .flipbook-iframe-container')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-  }
-
-  if (projectModal) {
-    projectModal.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.project-showcase-panel, .showcase-img')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    projectModal.addEventListener('dragstart', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.project-showcase-panel, .showcase-img')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-  }
-
-
-
-  /* ==========================================================================
-     Page Navigation Restoration & Initial Entry Manager
-     - On Refresh (Reload) Mobile & Desktop: Returns directly to the last visited place/section
-     - On First Mobile Entry: Lands cleanly on Home (#home)
-     ========================================================================== */
-  if ('scrollRestoration' in history) {
-    history.scrollRestoration = 'manual';
-  }
-
-  function isPageReload() {
-    try {
-      const navEntries = performance.getEntriesByType('navigation');
-      if (navEntries && navEntries.length > 0) {
-        return navEntries[0].type === 'reload';
-      }
-      if (window.performance && window.performance.navigation) {
-        return window.performance.navigation.type === 1; // TYPE_RELOAD
-      }
-    } catch (e) { }
-    try {
-      return sessionStorage.getItem('portfolio_session_initialized') === 'true';
-    } catch (e) { }
-    return false;
-  }
-
-  function getTargetSectionId() {
-    const currentHash = window.location.hash ? window.location.hash.replace('#', '') : '';
-    if (currentHash && document.getElementById(currentHash)) {
-      return currentHash;
+    function isPageReload() {
+      try {
+        const navEntries = performance.getEntriesByType('navigation');
+        if (navEntries && navEntries.length > 0) {
+          return navEntries[0].type === 'reload';
+        }
+        if (window.performance && window.performance.navigation) {
+          return window.performance.navigation.type === 1; // TYPE_RELOAD
+        }
+      } catch (e) { }
+      try {
+        return sessionStorage.getItem('portfolio_session_initialized') === 'true';
+      } catch (e) { }
+      return false;
     }
-    try {
-      const saved = sessionStorage.getItem('portfolio_last_section');
-      if (saved && document.getElementById(saved)) {
-        return saved;
+
+    function getTargetSectionId() {
+      const currentHash = window.location.hash ? window.location.hash.replace('#', '') : '';
+      if (currentHash && document.getElementById(currentHash)) {
+        return currentHash;
       }
-    } catch (e) { }
-    return null;
-  }
+      try {
+        const saved = sessionStorage.getItem('portfolio_last_section');
+        if (saved && document.getElementById(saved)) {
+          return saved;
+        }
+      } catch (e) { }
+      return null;
+    }
 
-  function restoreOrInitializePage() {
-    const isMobile = isMobileViewport();
-    const isReload = isPageReload();
-    const targetId = getTargetSectionId();
+    function restoreOrInitializePage() {
+      const isMobile = isMobileViewport();
+      const isReload = isPageReload();
+      const targetId = getTargetSectionId();
 
-    let savedScrollY = null;
-    try {
-      const rawScrollY = sessionStorage.getItem('portfolio_last_scroll_y');
-      if (rawScrollY !== null && !isNaN(Number(rawScrollY))) {
-        savedScrollY = parseFloat(rawScrollY);
-      }
-    } catch (e) { }
+      let savedScrollY = null;
+      try {
+        const rawScrollY = sessionStorage.getItem('portfolio_last_scroll_y');
+        if (rawScrollY !== null && !isNaN(Number(rawScrollY))) {
+          savedScrollY = parseFloat(rawScrollY);
+        }
+      } catch (e) { }
 
-    // Mark current session as active
-    try {
-      sessionStorage.setItem('portfolio_session_initialized', 'true');
-    } catch (e) { }
+      // Mark current session as active
+      try {
+        sessionStorage.setItem('portfolio_session_initialized', 'true');
+      } catch (e) { }
 
-    // Mobile viewport behavior:
-    if (isMobile) {
-      if (isReload) {
-        // Refresh on mobile: Return to the last visited place!
-        if (savedScrollY !== null && savedScrollY > 10) {
-          window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
-          if (targetId) {
-            setActiveLink(targetId, false);
-          }
-          requestAnimationFrame(() => {
+      // Mobile viewport behavior:
+      if (isMobile) {
+        if (isReload) {
+          // Refresh on mobile: Return to the last visited place!
+          if (savedScrollY !== null && savedScrollY > 10) {
             window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
-          });
-          setTimeout(() => {
-            window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
-          }, 80);
-          return;
-        }
-
-        if (targetId && targetId !== 'home') {
-          const targetElement = document.getElementById(targetId);
-          if (targetElement) {
-            targetElement.scrollIntoView({ behavior: 'instant', block: 'start' });
-            setActiveLink(targetId, true);
+            if (targetId) {
+              setActiveLink(targetId, false);
+            }
+            requestAnimationFrame(() => {
+              window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+            });
+            setTimeout(() => {
+              window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+            }, 80);
             return;
           }
-        }
 
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        setActiveLink('home', true);
-        return;
-      }
-
-      // First initial visit on mobile: strictly land at Home (0, 0)
-      window.scrollTo(0, 0);
-      setActiveLink('home', true);
-      try {
-        sessionStorage.setItem('portfolio_last_section', 'home');
-        sessionStorage.setItem('portfolio_last_scroll_y', '0');
-      } catch (e) { }
-      if (window.location.hash && window.location.hash !== '#home') {
-        history.replaceState(null, document.title, window.location.pathname + window.location.search);
-      }
-      return;
-    }
-
-    // Desktop view:
-    if (isReload && targetId && targetId !== 'home') {
-      const targetElement = document.getElementById(targetId);
-      if (targetElement) {
-        targetElement.scrollIntoView({ behavior: 'auto', block: 'start' });
-        setActiveLink(targetId, true);
-        return;
-      }
-    }
-
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    setActiveLink('home', true);
-  }
-
-  // Run restoration immediately
-  restoreOrInitializePage();
-
-  // Re-verify after resources load and on pageshow
-  window.addEventListener('load', () => {
-    const isMobile = isMobileViewport();
-    const isReload = isPageReload();
-
-    if (isMobile) {
-      if (isReload) {
-        let savedScrollY = null;
-        try {
-          const rawScrollY = sessionStorage.getItem('portfolio_last_scroll_y');
-          if (rawScrollY !== null && !isNaN(Number(rawScrollY))) {
-            savedScrollY = parseFloat(rawScrollY);
+          if (targetId && targetId !== 'home') {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: 'instant', block: 'start' });
+              setActiveLink(targetId, true);
+              return;
+            }
           }
-        } catch (e) { }
 
-        if (savedScrollY !== null && savedScrollY > 10) {
-          window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          setActiveLink('home', true);
           return;
         }
 
-        const targetId = getTargetSectionId();
-        if (targetId && targetId !== 'home') {
-          const targetElement = document.getElementById(targetId);
-          if (targetElement) {
-            targetElement.scrollIntoView({ behavior: 'instant', block: 'start' });
-            setActiveLink(targetId, false);
-          }
-          return;
-        }
-      } else {
-        window.scrollTo(0, 0);
-        setActiveLink('home', true);
-      }
-      return;
-    }
-
-    if (isReload) {
-      const targetId = getTargetSectionId();
-      if (targetId && targetId !== 'home') {
-        const targetElement = document.getElementById(targetId);
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'auto', block: 'start' });
-          setActiveLink(targetId, false);
-        }
-      }
-    }
-  });
-
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) {
-      restoreOrInitializePage();
-    }
-  });
-
-  // Handle switching / resizing between desktop and mobile ("pada saat jadi mobile")
-  let wasDesktop = !isMobileViewport();
-  window.addEventListener('resize', () => {
-    const isNowMobile = isMobileViewport();
-    if (wasDesktop && isNowMobile) {
-      const targetId = getTargetSectionId();
-      if (!targetId || targetId === 'about' || targetId === 'home') {
+        // First initial visit on mobile: strictly land at Home (0, 0)
         window.scrollTo(0, 0);
         setActiveLink('home', true);
         try {
           sessionStorage.setItem('portfolio_last_section', 'home');
           sessionStorage.setItem('portfolio_last_scroll_y', '0');
         } catch (e) { }
-        if (window.location.hash === '#about') {
+        if (window.location.hash && window.location.hash !== '#home') {
           history.replaceState(null, document.title, window.location.pathname + window.location.search);
         }
+        return;
       }
-    }
-    wasDesktop = !isNowMobile;
-  }, { passive: true });
 
-  // About Section - Pikachu Peek on Touch Devices
-  const aboutCardWrapper = document.getElementById('about-card-wrapper');
-  if (aboutCardWrapper) {
-    aboutCardWrapper.addEventListener('click', (e) => {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        if (e.target.closest('a, button, input, textarea, select')) {
+      // Desktop view:
+      if (isReload && targetId && targetId !== 'home') {
+        const targetElement = document.getElementById(targetId);
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'auto', block: 'start' });
+          setActiveLink(targetId, true);
           return;
         }
-        aboutCardWrapper.classList.toggle('peek-full');
       }
-    });
 
-    document.addEventListener('click', (e) => {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        if (!aboutCardWrapper.contains(e.target)) {
-          aboutCardWrapper.classList.remove('peek-full');
-          aboutCardWrapper.classList.remove('peek');
-        }
-      }
-    });
-  }
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      setActiveLink('home', true);
+    }
 
-  // Featured Projects Section - Pokemon Peek on Touch Devices
-  const projectCardWrappers = document.querySelectorAll('.project-card-wrapper');
-  if (projectCardWrappers.length > 0) {
-    document.addEventListener('click', (e) => {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        projectCardWrappers.forEach((wrapper) => {
-          if (!wrapper.contains(e.target)) {
-            wrapper.classList.remove('peek-full');
-            wrapper.classList.remove('peek');
+    // Run restoration immediately
+    restoreOrInitializePage();
+
+    // Re-verify after resources load and on pageshow
+    window.addEventListener('load', () => {
+      const isMobile = isMobileViewport();
+      const isReload = isPageReload();
+
+      if (isMobile) {
+        if (isReload) {
+          let savedScrollY = null;
+          try {
+            const rawScrollY = sessionStorage.getItem('portfolio_last_scroll_y');
+            if (rawScrollY !== null && !isNaN(Number(rawScrollY))) {
+              savedScrollY = parseFloat(rawScrollY);
+            }
+          } catch (e) { }
+
+          if (savedScrollY !== null && savedScrollY > 10) {
+            window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+            return;
           }
-        });
+
+          const targetId = getTargetSectionId();
+          if (targetId && targetId !== 'home') {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: 'instant', block: 'start' });
+              setActiveLink(targetId, false);
+            }
+            return;
+          }
+        } else {
+          window.scrollTo(0, 0);
+          setActiveLink('home', true);
+        }
+        return;
+      }
+
+      if (isReload) {
+        const targetId = getTargetSectionId();
+        if (targetId && targetId !== 'home') {
+          const targetElement = document.getElementById(targetId);
+          if (targetElement) {
+            targetElement.scrollIntoView({ behavior: 'auto', block: 'start' });
+            setActiveLink(targetId, false);
+          }
+        }
       }
     });
-  }
 
-  // Contact Section - Snorlax Peek on Touch Devices
-  const contactCardWrapper = document.getElementById('contact-card-wrapper');
-  if (contactCardWrapper) {
-    contactCardWrapper.addEventListener('click', (e) => {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        if (e.target.closest('a, button, input, textarea, select, label')) {
-          return;
-        }
-        contactCardWrapper.classList.toggle('peek-full');
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        restoreOrInitializePage();
       }
     });
 
-    document.addEventListener('click', (e) => {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        if (!contactCardWrapper.contains(e.target)) {
-          contactCardWrapper.classList.remove('peek-full');
-          contactCardWrapper.classList.remove('peek');
+    // Handle switching / resizing between desktop and mobile ("pada saat jadi mobile")
+    let wasDesktop = !isMobileViewport();
+    window.addEventListener('resize', () => {
+      const isNowMobile = isMobileViewport();
+      if (wasDesktop && isNowMobile) {
+        const targetId = getTargetSectionId();
+        if (!targetId || targetId === 'about' || targetId === 'home') {
+          window.scrollTo(0, 0);
+          setActiveLink('home', true);
+          try {
+            sessionStorage.setItem('portfolio_last_section', 'home');
+            sessionStorage.setItem('portfolio_last_scroll_y', '0');
+          } catch (e) { }
+          if (window.location.hash === '#about') {
+            history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          }
         }
       }
-    });
-  }
+      wasDesktop = !isNowMobile;
+    }, { passive: true });
 
-  /* ==========================================================================
-     Hobbies Section - "Susun & Rakit" Jigsaw Puzzle Game Engine
-     ========================================================================== */
-  function initJigsawPuzzle() {
-    const puzzleArea = document.getElementById('puzzle-game-area');
-    if (!puzzleArea) return;
-
-    const boardEl = document.getElementById('puzzle-board');
-    const slotsContainer = document.getElementById('puzzle-grid-slots');
-    const peekOverlay = document.getElementById('puzzle-peek-overlay');
-    const winOverlay = document.getElementById('puzzle-win-overlay');
-    const winSummary = document.getElementById('puzzle-win-summary');
-    const btnAgain = document.getElementById('btn-puzzle-again');
-    const btnReset = document.getElementById('btn-puzzle-reset');
-    const btnPeek = document.getElementById('btn-puzzle-peek');
-    const timerEl = document.getElementById('puzzle-timer');
-    const movesEl = document.getElementById('puzzle-moves');
-    const progressEl = document.getElementById('puzzle-progress');
-    const bestEl = document.getElementById('puzzle-best');
-    const levelBtns = puzzleArea.querySelectorAll('.puzzle-level-btn');
-
-    if (!boardEl || !slotsContainer) return;
-
-    const PUZZLE_LEVELS = {
-      easy: { cols: 3, rows: 4, label: 'Easy (4×3)' },
-      medium: { cols: 4, rows: 6, label: 'Medium (6×4)' },
-      hard: { cols: 6, rows: 8, label: 'Hard (8×6)' }
-    };
-
-    const BEST_SCORE_KEYS = {
-      easy: 'puzzle_scramble_best_easy',
-      medium: 'puzzle_scramble_best_medium',
-      hard: 'puzzle_scramble_best_hard'
-    };
-
-    let currentLevelKey = 'easy';
-    let currentConfig = PUZZLE_LEVELS[currentLevelKey];
-    let totalPieces = currentConfig.cols * currentConfig.rows;
-    let boardState = []; // boardState[slotIndex] = pieceIndex
-    let slotEdges = []; // slotEdges[slotIndex] = { top, right, bottom, left }
-    let selectedSlot = null;
-    let moves = 0;
-    let timerSeconds = 0;
-    let timerInterval = null;
-    let timerStarted = false;
-    let isSolved = false;
-    let isPeeking = false;
-
-    // Pointer Drag Tracking
-    let activeDragSlot = null;
-    let activeDragPiece = null;
-    let activePointerId = null;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let isDragging = false;
-
-    function formatTime(totalSec) {
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-    }
-
-    function getBestScore(levelKey) {
-      try {
-        const raw = localStorage.getItem(BEST_SCORE_KEYS[levelKey]);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveBestScore(levelKey, time, movesCount) {
-      try {
-        localStorage.setItem(BEST_SCORE_KEYS[levelKey], JSON.stringify({ time: time, moves: movesCount }));
-      } catch (e) {
-        // Fallback silently if localStorage is restricted
-      }
-    }
-
-    function isBetterScore(newTime, newMoves, record) {
-      if (!record || typeof record.time !== 'number') return true;
-      if (newTime < record.time) return true;
-      if (newTime === record.time && newMoves < record.moves) return true;
-      return false;
-    }
-
-    function updateBestScoreDisplay() {
-      if (!bestEl) return;
-      const record = getBestScore(currentLevelKey);
-      const parent = bestEl.closest('.puzzle-stat-item');
-      if (record && typeof record.time === 'number') {
-        bestEl.textContent = formatTime(record.time);
-        const detail = 'Terbaik: ' + formatTime(record.time) + ' · ' + record.moves + ' langkah';
-        bestEl.title = detail;
-        if (parent) parent.title = detail;
-      } else {
-        bestEl.textContent = '-';
-        bestEl.title = 'Belum ada rekor';
-        if (parent) parent.title = 'Belum ada rekor';
-      }
-    }
-
-    function startTimer() {
-      if (timerStarted) return;
-      timerStarted = true;
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        timerSeconds++;
-        if (timerEl) {
-          timerEl.textContent = formatTime(timerSeconds);
-        }
-      }, 1000);
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
-
-    function resetTimer() {
-      stopTimer();
-      timerStarted = false;
-      timerSeconds = 0;
-      if (timerEl) {
-        timerEl.textContent = '00:00';
-      }
-    }
-
-    function getCorrectCount() {
-      let count = 0;
-      for (let i = 0; i < totalPieces; i++) {
-        if (boardState[i] === i) {
-          count++;
-        }
-      }
-      return count;
-    }
-
-    function updateStats() {
-      if (movesEl) {
-        movesEl.textContent = String(moves);
-      }
-      if (progressEl) {
-        progressEl.textContent = getCorrectCount() + ' / ' + totalPieces;
-      }
-      updateBestScoreDisplay();
-    }
-
-    function getBoardDimensions() {
-      const boardW = boardEl.clientWidth || Math.round(300 * (744 / 1039));
-      const boardH = boardEl.clientHeight || Math.round(boardW * (1039 / 744));
-      return { boardW, boardH };
-    }
-
-    function getSlotCoords(slotIdx, cellW, cellH, m) {
-      const cols = currentConfig.cols;
-      const sc = slotIdx % cols;
-      const sr = Math.floor(slotIdx / cols);
-      return {
-        left: sc * cellW - m,
-        top: sr * cellH - m
+    /* ==========================================================================
+       Universal Touch-to-Hover Controller (.is-hover) for Touch Devices
+       - On touch devices / screens <= 1024px, tapping an interactive wrapper
+         toggles '.is-hover' (and '.active' / '.peek-full').
+       - Tapping another wrapper or tapping outside removes '.is-hover' from the previous wrapper.
+       - Interactive elements inside (buttons, links, inputs, dialog triggers)
+         perform their normal actions without being blocked.
+       ========================================================================== */
+    function initTouchHoverController() {
+      const isTouchOrCoarse = () => {
+        const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const isHoverNone = window.matchMedia && window.matchMedia('(hover: none)').matches;
+        return isCoarse || isHoverNone || window.innerWidth <= 1024;
       };
+
+      let activeHoverWrapper = null;
+
+      const hoverSelectors = [
+        '.about-card-wrapper',
+        '.about-image-wrapper',
+        '.project-card-wrapper',
+        '.skill-card-wrapper',
+        '.contact-card-wrapper'
+      ];
+
+      function deactivate(el) {
+        if (!el) return;
+        el.classList.remove('is-hover', 'active', 'peek-full', 'is-peeking', 'peek');
+      }
+
+      function activate(el) {
+        if (!el) return;
+        el.classList.add('is-hover', 'peek-full');
+        // When tapping another card, also dismiss hero companions if active
+        const hero = document.querySelector('.hero-visual');
+        if (hero) {
+          hero.classList.remove('active', 'is-active', 'is-hover');
+          hero.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        if (!isTouchOrCoarse()) return;
+
+        const targetWrapper = e.target.closest(hoverSelectors.join(', '));
+        const interactiveChild = e.target.closest('a, button, input, textarea, select, [role="button"], .project-detail-btn, .read-booklet-btn, .btn, .card-nav-btn');
+
+        if (targetWrapper) {
+          if (targetWrapper === activeHoverWrapper) {
+            // If tapping directly on the wrapper (not on an interactive link/input/button), toggle off
+            if (!interactiveChild) {
+              deactivate(targetWrapper);
+              activeHoverWrapper = null;
+            }
+          } else {
+            // Tapping a different card wrapper: close previous, open new one
+            if (activeHoverWrapper) {
+              deactivate(activeHoverWrapper);
+            }
+            activate(targetWrapper);
+            activeHoverWrapper = targetWrapper;
+          }
+        } else {
+          // Tapped outside any hover wrapper: deactivate currently active
+          if (activeHoverWrapper) {
+            deactivate(activeHoverWrapper);
+            activeHoverWrapper = null;
+          }
+        }
+      });
     }
 
-    function buildJigsawPath(w, h, topE, rightE, botE, leftE, tab, m) {
-      function edge(x0, y0, x1, y1, dir) {
-        if (dir === 0) {
-          return 'L ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
-        }
-        const dx = x1 - x0;
-        const dy = y1 - y0;
-        const len = Math.hypot(dx, dy);
-        const nx = -(dy / len) * dir;
-        const ny = (dx / len) * dir;
+    initTouchHoverController();
 
-        function pos(u, v) {
-          const px = x0 + u * dx + v * tab * nx;
-          const py = y0 + u * dy + v * tab * ny;
-          return px.toFixed(2) + ' ' + py.toFixed(2);
-        }
+    /* ==========================================================================
+       Hobbies Section - "Susun & Rakit" Jigsaw Puzzle Game Engine
+       ========================================================================== */
+    function initJigsawPuzzle() {
+      const puzzleArea = document.getElementById('puzzle-game-area');
+      if (!puzzleArea) return;
 
-        return (
-          'L ' + pos(0.36, 0.0) + ' ' +
-          'C ' + pos(0.38, 0.05) + ', ' + pos(0.33, 0.45) + ', ' + pos(0.38, 0.70) + ' ' +
-          'C ' + pos(0.42, 1.05) + ', ' + pos(0.58, 1.05) + ', ' + pos(0.62, 0.70) + ' ' +
-          'C ' + pos(0.67, 0.45) + ', ' + pos(0.62, 0.05) + ', ' + pos(0.64, 0.0) + ' ' +
-          'L ' + x1.toFixed(2) + ' ' + y1.toFixed(2)
-        );
+      const boardEl = document.getElementById('puzzle-board');
+      const slotsContainer = document.getElementById('puzzle-grid-slots');
+      const peekOverlay = document.getElementById('puzzle-peek-overlay');
+      const winOverlay = document.getElementById('puzzle-win-overlay');
+      const winSummary = document.getElementById('puzzle-win-summary');
+      const btnAgain = document.getElementById('btn-puzzle-again');
+      const btnReset = document.getElementById('btn-puzzle-reset');
+      const btnPeek = document.getElementById('btn-puzzle-peek');
+      const timerEl = document.getElementById('puzzle-timer');
+      const movesEl = document.getElementById('puzzle-moves');
+      const progressEl = document.getElementById('puzzle-progress');
+      const bestEl = document.getElementById('puzzle-best');
+      const levelBtns = puzzleArea.querySelectorAll('.puzzle-level-btn');
+
+      if (!boardEl || !slotsContainer) return;
+
+      const PUZZLE_LEVELS = {
+        easy: { cols: 3, rows: 4, label: 'Easy (4×3)' },
+        medium: { cols: 4, rows: 6, label: 'Medium (6×4)' },
+        hard: { cols: 6, rows: 8, label: 'Hard (8×6)' }
+      };
+
+      const BEST_SCORE_KEYS = {
+        easy: 'puzzle_scramble_best_easy',
+        medium: 'puzzle_scramble_best_medium',
+        hard: 'puzzle_scramble_best_hard'
+      };
+
+      let currentLevelKey = 'easy';
+      let currentConfig = PUZZLE_LEVELS[currentLevelKey];
+      let totalPieces = currentConfig.cols * currentConfig.rows;
+      let boardState = []; // boardState[slotIndex] = pieceIndex
+      let slotEdges = []; // slotEdges[slotIndex] = { top, right, bottom, left }
+      let selectedSlot = null;
+      let moves = 0;
+      let timerSeconds = 0;
+      let timerInterval = null;
+      let timerStarted = false;
+      let isSolved = false;
+      let isPeeking = false;
+
+      // Pointer Drag Tracking
+      let activeDragSlot = null;
+      let activeDragPiece = null;
+      let activePointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let isDragging = false;
+
+      function formatTime(totalSec) {
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
       }
 
-      return [
-        'M ' + m.toFixed(2) + ' ' + m.toFixed(2),
-        edge(m, m, m + w, m, topE),
-        edge(m + w, m, m + w, m + h, rightE),
-        edge(m + w, m + h, m, m + h, botE),
-        edge(m, m + h, m, m, leftE),
-        'Z'
-      ].join(' ');
-    }
-
-    function generateRandomEdges() {
-      const cols = currentConfig.cols;
-      const rows = currentConfig.rows;
-
-      const vEdges = [];
-      for (let r = 0; r < rows; r++) {
-        vEdges[r] = [];
-        for (let c = 0; c < cols - 1; c++) {
-          vEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+      function getBestScore(levelKey) {
+        try {
+          const raw = localStorage.getItem(BEST_SCORE_KEYS[levelKey]);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
         }
       }
 
-      const hEdges = [];
-      for (let r = 0; r < rows - 1; r++) {
-        hEdges[r] = [];
-        for (let c = 0; c < cols; c++) {
-          hEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+      function saveBestScore(levelKey, time, movesCount) {
+        try {
+          localStorage.setItem(BEST_SCORE_KEYS[levelKey], JSON.stringify({ time: time, moves: movesCount }));
+        } catch (e) {
+          // Fallback silently if localStorage is restricted
         }
       }
 
-      slotEdges = [];
-      for (let s = 0; s < totalPieces; s++) {
-        const sr = Math.floor(s / cols);
-        const sc = s % cols;
-        slotEdges[s] = {
-          top: sr === 0 ? 0 : -hEdges[sr - 1][sc],
-          right: sc === cols - 1 ? 0 : vEdges[sr][sc],
-          bottom: sr === rows - 1 ? 0 : hEdges[sr][sc],
-          left: sc === 0 ? 0 : -vEdges[sr][sc - 1]
+      function isBetterScore(newTime, newMoves, record) {
+        if (!record || typeof record.time !== 'number') return true;
+        if (newTime < record.time) return true;
+        if (newTime === record.time && newMoves < record.moves) return true;
+        return false;
+      }
+
+      function updateBestScoreDisplay() {
+        if (!bestEl) return;
+        const record = getBestScore(currentLevelKey);
+        const parent = bestEl.closest('.puzzle-stat-item');
+        if (record && typeof record.time === 'number') {
+          bestEl.textContent = formatTime(record.time);
+          const detail = 'Terbaik: ' + formatTime(record.time) + ' · ' + record.moves + ' langkah';
+          bestEl.title = detail;
+          if (parent) parent.title = detail;
+        } else {
+          bestEl.textContent = '-';
+          bestEl.title = 'Belum ada rekor';
+          if (parent) parent.title = 'Belum ada rekor';
+        }
+      }
+
+      function startTimer() {
+        if (timerStarted) return;
+        timerStarted = true;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          if (timerEl) {
+            timerEl.textContent = formatTime(timerSeconds);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timerStarted = false;
+        timerSeconds = 0;
+        if (timerEl) {
+          timerEl.textContent = '00:00';
+        }
+      }
+
+      function getCorrectCount() {
+        let count = 0;
+        for (let i = 0; i < totalPieces; i++) {
+          if (boardState[i] === i) {
+            count++;
+          }
+        }
+        return count;
+      }
+
+      function updateStats() {
+        if (movesEl) {
+          movesEl.textContent = String(moves);
+        }
+        if (progressEl) {
+          progressEl.textContent = getCorrectCount() + ' / ' + totalPieces;
+        }
+        updateBestScoreDisplay();
+      }
+
+      function getBoardDimensions() {
+        const boardW = boardEl.clientWidth || Math.round(300 * (744 / 1039));
+        const boardH = boardEl.clientHeight || Math.round(boardW * (1039 / 744));
+        return { boardW, boardH };
+      }
+
+      function getSlotCoords(slotIdx, cellW, cellH, m) {
+        const cols = currentConfig.cols;
+        const sc = slotIdx % cols;
+        const sr = Math.floor(slotIdx / cols);
+        return {
+          left: sc * cellW - m,
+          top: sr * cellH - m
         };
       }
-    }
 
-    function renderBoard() {
-      slotsContainer.innerHTML = '';
-
-      const { boardW, boardH } = getBoardDimensions();
-      const cols = currentConfig.cols;
-      const rows = currentConfig.rows;
-      const cellW = boardW / cols;
-      const cellH = boardH / rows;
-      const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
-      const strokePad = 6;
-      const m = tabSize + strokePad;
-      const pieceW = cellW + 2 * m;
-      const pieceH = cellH + 2 * m;
-
-      for (let slotIdx = 0; slotIdx < totalPieces; slotIdx++) {
-        const pieceIdx = boardState[slotIdx];
-        const pc = pieceIdx % cols;
-        const pr = Math.floor(pieceIdx / cols);
-        const edges = slotEdges[slotIdx];
-        const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
-        const coords = getSlotCoords(slotIdx, cellW, cellH, m);
-
-        const imgX = m - pc * cellW;
-        const imgY = m - pr * cellH;
-
-        const pieceEl = document.createElement('div');
-        pieceEl.className = 'puzzle-piece';
-        pieceEl.setAttribute('data-slot', String(slotIdx));
-        pieceEl.setAttribute('data-piece', String(pieceIdx));
-        pieceEl.setAttribute('role', 'button');
-        pieceEl.setAttribute('tabindex', '0');
-        pieceEl.setAttribute('aria-label', 'Potongan di kotak ' + (slotIdx + 1) + (pieceIdx === slotIdx ? ' (posisi benar)' : ''));
-        pieceEl.style.left = coords.left.toFixed(2) + 'px';
-        pieceEl.style.top = coords.top.toFixed(2) + 'px';
-        pieceEl.style.width = pieceW.toFixed(2) + 'px';
-        pieceEl.style.height = pieceH.toFixed(2) + 'px';
-
-        if (pieceIdx === slotIdx) {
-          pieceEl.classList.add('is-correct-slot');
-        }
-
-        if (selectedSlot === slotIdx) {
-          pieceEl.classList.add('is-selected');
-        }
-
-        pieceEl.innerHTML =
-          '<svg viewBox="0 0 ' + pieceW.toFixed(2) + ' ' + pieceH.toFixed(2) + '" class="jigsaw-piece-svg" aria-hidden="true">' +
-          '<defs>' +
-          '<clipPath id="jigsaw-clip-slot-' + slotIdx + '">' +
-          '<path d="' + pathD + '"></path>' +
-          '</clipPath>' +
-          '</defs>' +
-          '<path d="' + pathD + '" fill="#ffffff" class="jigsaw-piece-bg"></path>' +
-          '<image href="assets/image/pokemon/cardultra.png" ' +
-          'x="' + imgX.toFixed(2) + '" y="' + imgY.toFixed(2) + '" ' +
-          'width="' + boardW.toFixed(2) + '" height="' + boardH.toFixed(2) + '" ' +
-          'clip-path="url(#jigsaw-clip-slot-' + slotIdx + ')" ' +
-          'preserveAspectRatio="xMidYMid meet"></image>' +
-          '<path d="' + pathD + '" fill="none" class="jigsaw-piece-stroke"></path>' +
-          '</svg>';
-
-        pieceEl.addEventListener('pointerdown', handlePointerDown);
-
-        pieceEl.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            const currSlot = parseInt(pieceEl.getAttribute('data-slot'), 10);
-            handleSlotTap(currSlot);
+      function buildJigsawPath(w, h, topE, rightE, botE, leftE, tab, m) {
+        function edge(x0, y0, x1, y1, dir) {
+          if (dir === 0) {
+            return 'L ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
           }
-        });
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const len = Math.hypot(dx, dy);
+          const nx = -(dy / len) * dir;
+          const ny = (dx / len) * dir;
 
-        slotsContainer.appendChild(pieceEl);
+          function pos(u, v) {
+            const px = x0 + u * dx + v * tab * nx;
+            const py = y0 + u * dy + v * tab * ny;
+            return px.toFixed(2) + ' ' + py.toFixed(2);
+          }
+
+          return (
+            'L ' + pos(0.36, 0.0) + ' ' +
+            'C ' + pos(0.38, 0.05) + ', ' + pos(0.33, 0.45) + ', ' + pos(0.38, 0.70) + ' ' +
+            'C ' + pos(0.42, 1.05) + ', ' + pos(0.58, 1.05) + ', ' + pos(0.62, 0.70) + ' ' +
+            'C ' + pos(0.67, 0.45) + ', ' + pos(0.62, 0.05) + ', ' + pos(0.64, 0.0) + ' ' +
+            'L ' + x1.toFixed(2) + ' ' + y1.toFixed(2)
+          );
+        }
+
+        return [
+          'M ' + m.toFixed(2) + ' ' + m.toFixed(2),
+          edge(m, m, m + w, m, topE),
+          edge(m + w, m, m + w, m + h, rightE),
+          edge(m + w, m + h, m, m + h, botE),
+          edge(m, m + h, m, m, leftE),
+          'Z'
+        ].join(' ');
       }
 
-      updateStats();
-    }
+      function generateRandomEdges() {
+        const cols = currentConfig.cols;
+        const rows = currentConfig.rows;
 
-    function updatePieceSizing() {
-      if (!slotsContainer) return;
-      const { boardW, boardH } = getBoardDimensions();
-      const cols = currentConfig.cols;
-      const rows = currentConfig.rows;
-      const cellW = boardW / cols;
-      const cellH = boardH / rows;
-      const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
-      const strokePad = 6;
-      const m = tabSize + strokePad;
-      const pieceW = cellW + 2 * m;
-      const pieceH = cellH + 2 * m;
+        const vEdges = [];
+        for (let r = 0; r < rows; r++) {
+          vEdges[r] = [];
+          for (let c = 0; c < cols - 1; c++) {
+            vEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+          }
+        }
 
-      const pieceEls = slotsContainer.querySelectorAll('.puzzle-piece');
-      pieceEls.forEach((pieceEl) => {
-        const slotIdx = parseInt(pieceEl.getAttribute('data-slot'), 10);
+        const hEdges = [];
+        for (let r = 0; r < rows - 1; r++) {
+          hEdges[r] = [];
+          for (let c = 0; c < cols; c++) {
+            hEdges[r][c] = Math.random() < 0.5 ? 1 : -1;
+          }
+        }
+
+        slotEdges = [];
+        for (let s = 0; s < totalPieces; s++) {
+          const sr = Math.floor(s / cols);
+          const sc = s % cols;
+          slotEdges[s] = {
+            top: sr === 0 ? 0 : -hEdges[sr - 1][sc],
+            right: sc === cols - 1 ? 0 : vEdges[sr][sc],
+            bottom: sr === rows - 1 ? 0 : hEdges[sr][sc],
+            left: sc === 0 ? 0 : -vEdges[sr][sc - 1]
+          };
+        }
+      }
+
+      function renderBoard() {
+        slotsContainer.innerHTML = '';
+
+        const { boardW, boardH } = getBoardDimensions();
+        const cols = currentConfig.cols;
+        const rows = currentConfig.rows;
+        const cellW = boardW / cols;
+        const cellH = boardH / rows;
+        const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
+        const strokePad = 6;
+        const m = tabSize + strokePad;
+        const pieceW = cellW + 2 * m;
+        const pieceH = cellH + 2 * m;
+
+        for (let slotIdx = 0; slotIdx < totalPieces; slotIdx++) {
+          const pieceIdx = boardState[slotIdx];
+          const pc = pieceIdx % cols;
+          const pr = Math.floor(pieceIdx / cols);
+          const edges = slotEdges[slotIdx];
+          const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
+          const coords = getSlotCoords(slotIdx, cellW, cellH, m);
+
+          const imgX = m - pc * cellW;
+          const imgY = m - pr * cellH;
+
+          const pieceEl = document.createElement('div');
+          pieceEl.className = 'puzzle-piece';
+          pieceEl.setAttribute('data-slot', String(slotIdx));
+          pieceEl.setAttribute('data-piece', String(pieceIdx));
+          pieceEl.setAttribute('role', 'button');
+          pieceEl.setAttribute('tabindex', '0');
+          pieceEl.setAttribute('aria-label', 'Potongan di kotak ' + (slotIdx + 1) + (pieceIdx === slotIdx ? ' (posisi benar)' : ''));
+          pieceEl.style.left = coords.left.toFixed(2) + 'px';
+          pieceEl.style.top = coords.top.toFixed(2) + 'px';
+          pieceEl.style.width = pieceW.toFixed(2) + 'px';
+          pieceEl.style.height = pieceH.toFixed(2) + 'px';
+
+          if (pieceIdx === slotIdx) {
+            pieceEl.classList.add('is-correct-slot');
+          }
+
+          if (selectedSlot === slotIdx) {
+            pieceEl.classList.add('is-selected');
+          }
+
+          pieceEl.innerHTML =
+            '<svg viewBox="0 0 ' + pieceW.toFixed(2) + ' ' + pieceH.toFixed(2) + '" class="jigsaw-piece-svg" aria-hidden="true">' +
+            '<defs>' +
+            '<clipPath id="jigsaw-clip-slot-' + slotIdx + '">' +
+            '<path d="' + pathD + '"></path>' +
+            '</clipPath>' +
+            '</defs>' +
+            '<path d="' + pathD + '" fill="#ffffff" class="jigsaw-piece-bg"></path>' +
+            '<image href="assets/image/pokemon/cardultra.png" ' +
+            'x="' + imgX.toFixed(2) + '" y="' + imgY.toFixed(2) + '" ' +
+            'width="' + boardW.toFixed(2) + '" height="' + boardH.toFixed(2) + '" ' +
+            'clip-path="url(#jigsaw-clip-slot-' + slotIdx + ')" ' +
+            'preserveAspectRatio="xMidYMid meet"></image>' +
+            '<path d="' + pathD + '" fill="none" class="jigsaw-piece-stroke"></path>' +
+            '</svg>';
+
+          pieceEl.addEventListener('pointerdown', handlePointerDown);
+
+          pieceEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              const currSlot = parseInt(pieceEl.getAttribute('data-slot'), 10);
+              handleSlotTap(currSlot);
+            }
+          });
+
+          slotsContainer.appendChild(pieceEl);
+        }
+
+        updateStats();
+      }
+
+      function updatePieceSizing() {
+        if (!slotsContainer) return;
+        const { boardW, boardH } = getBoardDimensions();
+        const cols = currentConfig.cols;
+        const rows = currentConfig.rows;
+        const cellW = boardW / cols;
+        const cellH = boardH / rows;
+        const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
+        const strokePad = 6;
+        const m = tabSize + strokePad;
+        const pieceW = cellW + 2 * m;
+        const pieceH = cellH + 2 * m;
+
+        const pieceEls = slotsContainer.querySelectorAll('.puzzle-piece');
+        pieceEls.forEach((pieceEl) => {
+          const slotIdx = parseInt(pieceEl.getAttribute('data-slot'), 10);
+          const pieceIdx = parseInt(pieceEl.getAttribute('data-piece'), 10);
+          if (isNaN(slotIdx) || isNaN(pieceIdx)) return;
+
+          const coords = getSlotCoords(slotIdx, cellW, cellH, m);
+          pieceEl.style.left = coords.left.toFixed(2) + 'px';
+          pieceEl.style.top = coords.top.toFixed(2) + 'px';
+          pieceEl.style.width = pieceW.toFixed(2) + 'px';
+          pieceEl.style.height = pieceH.toFixed(2) + 'px';
+
+          const pc = pieceIdx % cols;
+          const pr = Math.floor(pieceIdx / cols);
+          const edges = slotEdges[slotIdx];
+          if (!edges) return;
+          const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
+          const imgX = m - pc * cellW;
+          const imgY = m - pr * cellH;
+
+          const svgEl = pieceEl.querySelector('svg');
+          if (svgEl) {
+            svgEl.setAttribute('viewBox', '0 0 ' + pieceW.toFixed(2) + ' ' + pieceH.toFixed(2));
+            const clipPathD = svgEl.querySelector('clipPath path');
+            if (clipPathD) clipPathD.setAttribute('d', pathD);
+            const bgPath = svgEl.querySelector('.jigsaw-piece-bg');
+            if (bgPath) {
+              bgPath.setAttribute('d', pathD);
+              bgPath.setAttribute('fill', '#ffffff');
+            }
+            const strokePath = svgEl.querySelector('.jigsaw-piece-stroke');
+            if (strokePath) strokePath.setAttribute('d', pathD);
+            const imgEl = svgEl.querySelector('image');
+            if (imgEl) {
+              imgEl.setAttribute('x', imgX.toFixed(2));
+              imgEl.setAttribute('y', imgY.toFixed(2));
+              imgEl.setAttribute('width', boardW.toFixed(2));
+              imgEl.setAttribute('height', boardH.toFixed(2));
+              imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+            }
+          }
+        });
+      }
+
+      function shuffleState() {
+        boardState = [];
+        for (let i = 0; i < totalPieces; i++) {
+          boardState.push(i);
+        }
+
+        let attempts = 0;
+        do {
+          for (let i = totalPieces - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const temp = boardState[i];
+            boardState[i] = boardState[j];
+            boardState[j] = temp;
+          }
+          attempts++;
+        } while (getCorrectCount() >= Math.ceil(totalPieces / 2) && attempts < 100);
+      }
+
+      function buildBoard(levelKey) {
+        currentLevelKey = levelKey || 'easy';
+        currentConfig = PUZZLE_LEVELS[currentLevelKey];
+        totalPieces = currentConfig.cols * currentConfig.rows;
+        selectedSlot = null;
+        moves = 0;
+        isSolved = false;
+        isPeeking = false;
+        activeDragSlot = null;
+        activeDragPiece = null;
+        activePointerId = null;
+        isDragging = false;
+
+        resetTimer();
+
+        if (boardEl) {
+          boardEl.classList.remove('is-solved');
+        }
+        if (winOverlay) {
+          winOverlay.classList.remove('is-active');
+        }
+        if (peekOverlay) {
+          peekOverlay.classList.remove('is-active');
+        }
+
+        levelBtns.forEach((btn) => {
+          const isActive = btn.getAttribute('data-level') === currentLevelKey;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        generateRandomEdges();
+        shuffleState();
+        renderBoard();
+        updateBestScoreDisplay();
+      }
+
+      function updatePiecePath(pieceEl, slotIdx) {
+        if (!pieceEl || !slotEdges[slotIdx]) return;
+        const { boardW, boardH } = getBoardDimensions();
+        const cols = currentConfig.cols;
+        const rows = currentConfig.rows;
+        const cellW = boardW / cols;
+        const cellH = boardH / rows;
+        const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
+        const strokePad = 6;
+        const m = tabSize + strokePad;
+        const pieceW = cellW + 2 * m;
+        const pieceH = cellH + 2 * m;
+
+        const edges = slotEdges[slotIdx];
+        const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
+
         const pieceIdx = parseInt(pieceEl.getAttribute('data-piece'), 10);
-        if (isNaN(slotIdx) || isNaN(pieceIdx)) return;
-
-        const coords = getSlotCoords(slotIdx, cellW, cellH, m);
-        pieceEl.style.left = coords.left.toFixed(2) + 'px';
-        pieceEl.style.top = coords.top.toFixed(2) + 'px';
-        pieceEl.style.width = pieceW.toFixed(2) + 'px';
-        pieceEl.style.height = pieceH.toFixed(2) + 'px';
-
         const pc = pieceIdx % cols;
         const pr = Math.floor(pieceIdx / cols);
-        const edges = slotEdges[slotIdx];
-        if (!edges) return;
-        const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
         const imgX = m - pc * cellW;
         const imgY = m - pr * cellH;
 
@@ -5420,447 +5608,372 @@ document.addEventListener('DOMContentLoaded', () => {
             imgEl.setAttribute('y', imgY.toFixed(2));
             imgEl.setAttribute('width', boardW.toFixed(2));
             imgEl.setAttribute('height', boardH.toFixed(2));
-            imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
           }
         }
-      });
-    }
-
-    function shuffleState() {
-      boardState = [];
-      for (let i = 0; i < totalPieces; i++) {
-        boardState.push(i);
       }
 
-      let attempts = 0;
-      do {
-        for (let i = totalPieces - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const temp = boardState[i];
-          boardState[i] = boardState[j];
-          boardState[j] = temp;
-        }
-        attempts++;
-      } while (getCorrectCount() >= Math.ceil(totalPieces / 2) && attempts < 100);
-    }
+      function swapSlots(slotA, slotB) {
+        if (slotA === slotB || isSolved) return;
 
-    function buildBoard(levelKey) {
-      currentLevelKey = levelKey || 'easy';
-      currentConfig = PUZZLE_LEVELS[currentLevelKey];
-      totalPieces = currentConfig.cols * currentConfig.rows;
-      selectedSlot = null;
-      moves = 0;
-      isSolved = false;
-      isPeeking = false;
-      activeDragSlot = null;
-      activeDragPiece = null;
-      activePointerId = null;
-      isDragging = false;
+        startTimer();
+        moves++;
 
-      resetTimer();
+        const pieceA = boardState[slotA];
+        const pieceB = boardState[slotB];
+        boardState[slotA] = pieceB;
+        boardState[slotB] = pieceA;
 
-      if (boardEl) {
-        boardEl.classList.remove('is-solved');
-      }
-      if (winOverlay) {
-        winOverlay.classList.remove('is-active');
-      }
-      if (peekOverlay) {
-        peekOverlay.classList.remove('is-active');
-      }
-
-      levelBtns.forEach((btn) => {
-        const isActive = btn.getAttribute('data-level') === currentLevelKey;
-        btn.classList.toggle('is-active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-
-      generateRandomEdges();
-      shuffleState();
-      renderBoard();
-      updateBestScoreDisplay();
-    }
-
-    function updatePiecePath(pieceEl, slotIdx) {
-      if (!pieceEl || !slotEdges[slotIdx]) return;
-      const { boardW, boardH } = getBoardDimensions();
-      const cols = currentConfig.cols;
-      const rows = currentConfig.rows;
-      const cellW = boardW / cols;
-      const cellH = boardH / rows;
-      const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
-      const strokePad = 6;
-      const m = tabSize + strokePad;
-      const pieceW = cellW + 2 * m;
-      const pieceH = cellH + 2 * m;
-
-      const edges = slotEdges[slotIdx];
-      const pathD = buildJigsawPath(cellW, cellH, edges.top, edges.right, edges.bottom, edges.left, tabSize, m);
-
-      const pieceIdx = parseInt(pieceEl.getAttribute('data-piece'), 10);
-      const pc = pieceIdx % cols;
-      const pr = Math.floor(pieceIdx / cols);
-      const imgX = m - pc * cellW;
-      const imgY = m - pr * cellH;
-
-      const svgEl = pieceEl.querySelector('svg');
-      if (svgEl) {
-        svgEl.setAttribute('viewBox', '0 0 ' + pieceW.toFixed(2) + ' ' + pieceH.toFixed(2));
-        const clipPathD = svgEl.querySelector('clipPath path');
-        if (clipPathD) clipPathD.setAttribute('d', pathD);
-        const bgPath = svgEl.querySelector('.jigsaw-piece-bg');
-        if (bgPath) {
-          bgPath.setAttribute('d', pathD);
-          bgPath.setAttribute('fill', '#ffffff');
-        }
-        const strokePath = svgEl.querySelector('.jigsaw-piece-stroke');
-        if (strokePath) strokePath.setAttribute('d', pathD);
-        const imgEl = svgEl.querySelector('image');
-        if (imgEl) {
-          imgEl.setAttribute('x', imgX.toFixed(2));
-          imgEl.setAttribute('y', imgY.toFixed(2));
-          imgEl.setAttribute('width', boardW.toFixed(2));
-          imgEl.setAttribute('height', boardH.toFixed(2));
-        }
-      }
-    }
-
-    function swapSlots(slotA, slotB) {
-      if (slotA === slotB || isSolved) return;
-
-      startTimer();
-      moves++;
-
-      const pieceA = boardState[slotA];
-      const pieceB = boardState[slotB];
-      boardState[slotA] = pieceB;
-      boardState[slotB] = pieceA;
-
-      selectedSlot = null;
-
-      const { boardW, boardH } = getBoardDimensions();
-      const cellW = boardW / currentConfig.cols;
-      const cellH = boardH / currentConfig.rows;
-      const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
-      const strokePad = 6;
-      const m = tabSize + strokePad;
-
-      const coordsA = getSlotCoords(slotA, cellW, cellH, m);
-      const coordsB = getSlotCoords(slotB, cellW, cellH, m);
-
-      const elA = slotsContainer.querySelector('.puzzle-piece[data-slot="' + slotA + '"]');
-      const elB = slotsContainer.querySelector('.puzzle-piece[data-slot="' + slotB + '"]');
-
-      if (elA && elB) {
-        elA.style.left = coordsB.left.toFixed(2) + 'px';
-        elA.style.top = coordsB.top.toFixed(2) + 'px';
-        elA.setAttribute('data-slot', String(slotB));
-        elA.classList.toggle('is-correct-slot', pieceA === slotB);
-        elA.classList.remove('is-selected');
-        updatePiecePath(elA, slotB);
-
-        elB.style.left = coordsA.left.toFixed(2) + 'px';
-        elB.style.top = coordsA.top.toFixed(2) + 'px';
-        elB.setAttribute('data-slot', String(slotA));
-        elB.classList.toggle('is-correct-slot', pieceB === slotA);
-        elB.classList.remove('is-selected');
-        updatePiecePath(elB, slotA);
-      }
-
-      updateStats();
-      checkWin();
-    }
-
-    function handleSlotTap(slotIdx) {
-      if (isSolved) return;
-
-      if (selectedSlot === null) {
-        selectedSlot = slotIdx;
-        highlightSelected();
-      } else if (selectedSlot === slotIdx) {
         selectedSlot = null;
-        highlightSelected();
-      } else {
-        const prevSlot = selectedSlot;
-        selectedSlot = null;
-        swapSlots(prevSlot, slotIdx);
+
+        const { boardW, boardH } = getBoardDimensions();
+        const cellW = boardW / currentConfig.cols;
+        const cellH = boardH / currentConfig.rows;
+        const tabSize = Math.round(0.22 * Math.min(cellW, cellH));
+        const strokePad = 6;
+        const m = tabSize + strokePad;
+
+        const coordsA = getSlotCoords(slotA, cellW, cellH, m);
+        const coordsB = getSlotCoords(slotB, cellW, cellH, m);
+
+        const elA = slotsContainer.querySelector('.puzzle-piece[data-slot="' + slotA + '"]');
+        const elB = slotsContainer.querySelector('.puzzle-piece[data-slot="' + slotB + '"]');
+
+        if (elA && elB) {
+          elA.style.left = coordsB.left.toFixed(2) + 'px';
+          elA.style.top = coordsB.top.toFixed(2) + 'px';
+          elA.setAttribute('data-slot', String(slotB));
+          elA.classList.toggle('is-correct-slot', pieceA === slotB);
+          elA.classList.remove('is-selected');
+          updatePiecePath(elA, slotB);
+
+          elB.style.left = coordsA.left.toFixed(2) + 'px';
+          elB.style.top = coordsA.top.toFixed(2) + 'px';
+          elB.setAttribute('data-slot', String(slotA));
+          elB.classList.toggle('is-correct-slot', pieceB === slotA);
+          elB.classList.remove('is-selected');
+          updatePiecePath(elB, slotA);
+        }
+
+        updateStats();
+        checkWin();
       }
-    }
 
-    function highlightSelected() {
-      const pieceEls = slotsContainer.querySelectorAll('.puzzle-piece');
-      pieceEls.forEach((el) => {
-        const slot = parseInt(el.getAttribute('data-slot'), 10);
-        el.classList.toggle('is-selected', slot === selectedSlot);
-      });
-    }
+      function handleSlotTap(slotIdx) {
+        if (isSolved) return;
 
-    // Pointer Events: Seamless Drag & Tap-to-Swap
-    function handlePointerDown(e) {
-      if (isSolved || isPeeking || (e.button !== undefined && e.button !== 0)) return;
-
-      const pieceEl = e.currentTarget;
-      const slotIdx = parseInt(pieceEl.getAttribute('data-slot'), 10);
-      if (isNaN(slotIdx)) return;
-
-      activeDragSlot = slotIdx;
-      activeDragPiece = pieceEl;
-      activePointerId = e.pointerId;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      isDragging = false;
-
-      try {
-        pieceEl.setPointerCapture(e.pointerId);
-      } catch (err) { }
-
-      window.addEventListener('pointermove', handlePointerMove, { passive: false });
-      window.addEventListener('pointerup', handlePointerUp);
-      window.addEventListener('pointercancel', handlePointerUp);
-    }
-
-    function handlePointerMove(e) {
-      if (!activeDragPiece || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-
-      if (!isDragging && Math.hypot(dx, dy) >= 6) {
-        isDragging = true;
-        if (selectedSlot !== null) {
+        if (selectedSlot === null) {
+          selectedSlot = slotIdx;
+          highlightSelected();
+        } else if (selectedSlot === slotIdx) {
           selectedSlot = null;
           highlightSelected();
+        } else {
+          const prevSlot = selectedSlot;
+          selectedSlot = null;
+          swapSlots(prevSlot, slotIdx);
         }
-        activeDragPiece.classList.add('is-dragging');
       }
 
-      if (isDragging) {
-        e.preventDefault();
-        activeDragPiece.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
-
-        // Find target piece under pointer
-        const hits = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [document.elementFromPoint(e.clientX, e.clientY)];
-        let targetPiece = null;
-        for (let i = 0; i < hits.length; i++) {
-          const p = hits[i] ? hits[i].closest('.puzzle-piece') : null;
-          if (p && p !== activeDragPiece && slotsContainer.contains(p)) {
-            targetPiece = p;
-            break;
-          }
-        }
-
-        const allPieces = slotsContainer.querySelectorAll('.puzzle-piece');
-        allPieces.forEach((p) => {
-          if (p !== activeDragPiece) {
-            p.classList.toggle('is-drop-target', p === targetPiece);
-          }
+      function highlightSelected() {
+        const pieceEls = slotsContainer.querySelectorAll('.puzzle-piece');
+        pieceEls.forEach((el) => {
+          const slot = parseInt(el.getAttribute('data-slot'), 10);
+          el.classList.toggle('is-selected', slot === selectedSlot);
         });
       }
-    }
 
-    function handlePointerUp(e) {
-      if (!activeDragPiece || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      // Pointer Events: Seamless Drag & Tap-to-Swap
+      function handlePointerDown(e) {
+        if (isSolved || isPeeking || (e.button !== undefined && e.button !== 0)) return;
 
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
+        const pieceEl = e.currentTarget;
+        const slotIdx = parseInt(pieceEl.getAttribute('data-slot'), 10);
+        if (isNaN(slotIdx)) return;
 
-      const allPieces = slotsContainer.querySelectorAll('.puzzle-piece');
-      allPieces.forEach((p) => p.classList.remove('is-drop-target'));
-
-      try {
-        if (activeDragPiece.hasPointerCapture(e.pointerId)) {
-          activeDragPiece.releasePointerCapture(e.pointerId);
-        }
-      } catch (err) { }
-
-      const draggedEl = activeDragPiece;
-      const fromSlot = activeDragSlot;
-
-      if (isDragging) {
+        activeDragSlot = slotIdx;
+        activeDragPiece = pieceEl;
+        activePointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
         isDragging = false;
-        draggedEl.classList.remove('is-dragging');
 
-        // Identify target piece dropped onto
-        const hits = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [document.elementFromPoint(e.clientX, e.clientY)];
-        let targetPiece = null;
-        for (let i = 0; i < hits.length; i++) {
-          const p = hits[i] ? hits[i].closest('.puzzle-piece') : null;
-          if (p && p !== draggedEl && slotsContainer.contains(p)) {
-            targetPiece = p;
-            break;
+        try {
+          pieceEl.setPointerCapture(e.pointerId);
+        } catch (err) { }
+
+        window.addEventListener('pointermove', handlePointerMove, { passive: false });
+        window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerUp);
+      }
+
+      function handlePointerMove(e) {
+        if (!activeDragPiece || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+
+        if (!isDragging && Math.hypot(dx, dy) >= 6) {
+          isDragging = true;
+          if (selectedSlot !== null) {
+            selectedSlot = null;
+            highlightSelected();
           }
+          activeDragPiece.classList.add('is-dragging');
         }
 
-        activeDragPiece = null;
-        activeDragSlot = null;
-        activePointerId = null;
+        if (isDragging) {
+          e.preventDefault();
+          activeDragPiece.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
 
-        if (targetPiece) {
-          const targetSlot = parseInt(targetPiece.getAttribute('data-slot'), 10);
-          draggedEl.style.transform = '';
-          if (!isNaN(targetSlot) && targetSlot !== fromSlot) {
-            swapSlots(fromSlot, targetSlot);
+          // Find target piece under pointer
+          const hits = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [document.elementFromPoint(e.clientX, e.clientY)];
+          let targetPiece = null;
+          for (let i = 0; i < hits.length; i++) {
+            const p = hits[i] ? hits[i].closest('.puzzle-piece') : null;
+            if (p && p !== activeDragPiece && slotsContainer.contains(p)) {
+              targetPiece = p;
+              break;
+            }
+          }
+
+          const allPieces = slotsContainer.querySelectorAll('.puzzle-piece');
+          allPieces.forEach((p) => {
+            if (p !== activeDragPiece) {
+              p.classList.toggle('is-drop-target', p === targetPiece);
+            }
+          });
+        }
+      }
+
+      function handlePointerUp(e) {
+        if (!activeDragPiece || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerUp);
+        window.removeEventListener('pointercancel', handlePointerUp);
+
+        const allPieces = slotsContainer.querySelectorAll('.puzzle-piece');
+        allPieces.forEach((p) => p.classList.remove('is-drop-target'));
+
+        try {
+          if (activeDragPiece.hasPointerCapture(e.pointerId)) {
+            activeDragPiece.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) { }
+
+        const draggedEl = activeDragPiece;
+        const fromSlot = activeDragSlot;
+
+        if (isDragging) {
+          isDragging = false;
+          draggedEl.classList.remove('is-dragging');
+
+          // Identify target piece dropped onto
+          const hits = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [document.elementFromPoint(e.clientX, e.clientY)];
+          let targetPiece = null;
+          for (let i = 0; i < hits.length; i++) {
+            const p = hits[i] ? hits[i].closest('.puzzle-piece') : null;
+            if (p && p !== draggedEl && slotsContainer.contains(p)) {
+              targetPiece = p;
+              break;
+            }
+          }
+
+          activeDragPiece = null;
+          activeDragSlot = null;
+          activePointerId = null;
+
+          if (targetPiece) {
+            const targetSlot = parseInt(targetPiece.getAttribute('data-slot'), 10);
+            draggedEl.style.transform = '';
+            if (!isNaN(targetSlot) && targetSlot !== fromSlot) {
+              swapSlots(fromSlot, targetSlot);
+            }
+          } else {
+            // Snap back smoothly to original slot
+            draggedEl.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.8, 0.4, 1)';
+            draggedEl.style.transform = 'translate(0px, 0px)';
+            setTimeout(() => {
+              draggedEl.style.transition = '';
+              draggedEl.style.transform = '';
+            }, 200);
           }
         } else {
-          // Snap back smoothly to original slot
-          draggedEl.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.8, 0.4, 1)';
-          draggedEl.style.transform = 'translate(0px, 0px)';
+          // Was a tap/click
+          activeDragPiece = null;
+          activeDragSlot = null;
+          activePointerId = null;
+          handleSlotTap(fromSlot);
+        }
+      }
+
+      function checkWin() {
+        if (getCorrectCount() === totalPieces) {
+          isSolved = true;
+          stopTimer();
+
+          if (boardEl) {
+            boardEl.classList.add('is-solved');
+          }
+
+          const oldBest = getBestScore(currentLevelKey);
+          const isNewRecord = isBetterScore(timerSeconds, moves, oldBest);
+
+          if (isNewRecord) {
+            saveBestScore(currentLevelKey, timerSeconds, moves);
+            updateBestScoreDisplay();
+          }
+
           setTimeout(() => {
-            draggedEl.style.transition = '';
-            draggedEl.style.transform = '';
-          }, 200);
-        }
-      } else {
-        // Was a tap/click
-        activeDragPiece = null;
-        activeDragSlot = null;
-        activePointerId = null;
-        handleSlotTap(fromSlot);
-      }
-    }
-
-    function checkWin() {
-      if (getCorrectCount() === totalPieces) {
-        isSolved = true;
-        stopTimer();
-
-        if (boardEl) {
-          boardEl.classList.add('is-solved');
-        }
-
-        const oldBest = getBestScore(currentLevelKey);
-        const isNewRecord = isBetterScore(timerSeconds, moves, oldBest);
-
-        if (isNewRecord) {
-          saveBestScore(currentLevelKey, timerSeconds, moves);
-          updateBestScoreDisplay();
-        }
-
-        setTimeout(() => {
-          const badgeEl = winOverlay ? winOverlay.querySelector('.puzzle-win-badge') : null;
-          if (badgeEl) {
-            badgeEl.textContent = isNewRecord ? 'Rekor Baru!' : 'Puzzle Selesai!';
-          }
-          if (winSummary) {
-            let summaryMsg = 'Waktu: ' + formatTime(timerSeconds) + ' • Langkah: ' + moves;
-            if (isNewRecord) {
-              summaryMsg += '\nRekor baru! ' + formatTime(timerSeconds) + ' · ' + moves + ' langkah';
-            } else if (oldBest) {
-              summaryMsg += '\nTerbaik: ' + formatTime(oldBest.time) + ' · ' + oldBest.moves + ' langkah';
+            const badgeEl = winOverlay ? winOverlay.querySelector('.puzzle-win-badge') : null;
+            if (badgeEl) {
+              badgeEl.textContent = isNewRecord ? 'Rekor Baru!' : 'Puzzle Selesai!';
             }
-            winSummary.textContent = summaryMsg;
-          }
-          if (winOverlay) {
-            winOverlay.classList.add('is-active');
-          }
-        }, 350);
-      }
-    }
-
-    // Level buttons listener
-    levelBtns.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const levelKey = btn.getAttribute('data-level');
-        if (levelKey && PUZZLE_LEVELS[levelKey]) {
-          buildBoard(levelKey);
+            if (winSummary) {
+              let summaryMsg = 'Waktu: ' + formatTime(timerSeconds) + ' • Langkah: ' + moves;
+              if (isNewRecord) {
+                summaryMsg += '\nRekor baru! ' + formatTime(timerSeconds) + ' · ' + moves + ' langkah';
+              } else if (oldBest) {
+                summaryMsg += '\nTerbaik: ' + formatTime(oldBest.time) + ' · ' + oldBest.moves + ' langkah';
+              }
+              winSummary.textContent = summaryMsg;
+            }
+            if (winOverlay) {
+              winOverlay.classList.add('is-active');
+            }
+          }, 350);
         }
-      });
-    });
-
-    // Reset button (Acak Ulang)
-    if (btnReset) {
-      btnReset.addEventListener('click', (e) => {
-        e.preventDefault();
-        buildBoard(currentLevelKey);
-      });
-    }
-
-    // Peek button (Lihat Petunjuk - Hover / Touch Hold)
-    function showPeek() {
-      if (isSolved) return;
-      isPeeking = true;
-      if (peekOverlay) {
-        peekOverlay.classList.add('is-active');
       }
-    }
 
-    function hidePeek() {
-      isPeeking = false;
-      if (peekOverlay) {
-        peekOverlay.classList.remove('is-active');
-      }
-    }
-
-    if (btnPeek) {
-      btnPeek.addEventListener('contextmenu', (e) => e.preventDefault());
-
-      // Hover on desktop
-      btnPeek.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') {
-          showPeek();
-        }
-      });
-      btnPeek.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'mouse') {
-          hidePeek();
-        }
-      });
-
-      // Press and hold on touch devices
-      btnPeek.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse') {
+      // Level buttons listener
+      levelBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
-          showPeek();
-        }
-      });
-      btnPeek.addEventListener('pointerup', (e) => {
-        if (e.pointerType !== 'mouse') {
-          hidePeek();
-        }
-      });
-      btnPeek.addEventListener('pointercancel', (e) => {
-        if (e.pointerType !== 'mouse') {
-          hidePeek();
-        }
+          const levelKey = btn.getAttribute('data-level');
+          if (levelKey && PUZZLE_LEVELS[levelKey]) {
+            buildBoard(levelKey);
+          }
+        });
       });
 
-      // Prevent default click
-      btnPeek.addEventListener('click', (e) => {
-        e.preventDefault();
+      // Reset button (Acak Ulang)
+      if (btnReset) {
+        btnReset.addEventListener('click', (e) => {
+          e.preventDefault();
+          buildBoard(currentLevelKey);
+        });
+      }
+
+      // Peek button (Lihat Petunjuk - Hover / Touch Hold)
+      function showPeek() {
+        if (isSolved) return;
+        isPeeking = true;
+        if (peekOverlay) {
+          peekOverlay.classList.add('is-active');
+        }
+      }
+
+      function hidePeek() {
+        isPeeking = false;
+        if (peekOverlay) {
+          peekOverlay.classList.remove('is-active');
+        }
+      }
+
+      if (btnPeek) {
+        btnPeek.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Hover on desktop
+        btnPeek.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') {
+            showPeek();
+          }
+        });
+        btnPeek.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse') {
+            hidePeek();
+          }
+        });
+
+        let peekPressStartTime = 0;
+        let peekToggledOnTap = false;
+
+        // Press and hold on touch devices, or tap to toggle
+        btnPeek.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') {
+            e.preventDefault();
+            peekPressStartTime = Date.now();
+            if (peekToggledOnTap && isPeeking) {
+              hidePeek();
+              peekToggledOnTap = false;
+            } else {
+              showPeek();
+            }
+          }
+        });
+        btnPeek.addEventListener('pointerup', (e) => {
+          if (e.pointerType !== 'mouse') {
+            const pressDuration = Date.now() - peekPressStartTime;
+            if (pressDuration < 280) {
+              // Tap singkat: toggle tetap tampil
+              peekToggledOnTap = true;
+            } else {
+              // Tahan lama: sembunyikan saat jari diangkat
+              hidePeek();
+              peekToggledOnTap = false;
+            }
+          }
+        });
+        btnPeek.addEventListener('pointercancel', (e) => {
+          if (e.pointerType !== 'mouse') {
+            hidePeek();
+            peekToggledOnTap = false;
+          }
+        });
+
+        // Tap di mana saja di luar tombol untuk menutup jika mode toggle aktif
+        document.addEventListener('pointerdown', (e) => {
+          if (peekToggledOnTap && isPeeking && !btnPeek.contains(e.target)) {
+            hidePeek();
+            peekToggledOnTap = false;
+          }
+        });
+
+        // Prevent default click
+        btnPeek.addEventListener('click', (e) => {
+          e.preventDefault();
+        });
+      }
+
+      // Main Lagi button
+      if (btnAgain) {
+        btnAgain.addEventListener('click', (e) => {
+          e.preventDefault();
+          buildBoard(currentLevelKey);
+        });
+      }
+
+      // Responsive resize listener
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          updatePieceSizing();
+        }, 100);
       });
+
+      // Initial build
+      buildBoard('easy');
     }
 
-    // Main Lagi button
-    if (btnAgain) {
-      btnAgain.addEventListener('click', (e) => {
-        e.preventDefault();
-        buildBoard(currentLevelKey);
-      });
-    }
 
-    // Responsive resize listener
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        updatePieceSizing();
-      }, 100);
-    });
+    initJigsawPuzzle();
 
-    // Initial build
-    buildBoard('easy');
-  }
-
-
-  initJigsawPuzzle();
-
-  // Initial render of memory game, leaderboard, collection grid, and bottom panel state
-  initMemoryGame();
-  renderLeaderboard();
-  fetchLeaderboard(true);
-  updatePlayerButton();
-  renderCollectionGrid();
-  updateBottomPanelState();
-});
+    // Initial render of memory game, leaderboard, collection grid, and bottom panel state
+    initMemoryGame();
+    renderLeaderboard();
+    fetchLeaderboard(true);
+    updatePlayerButton();
+    renderCollectionGrid();
+    updateBottomPanelState();
+  });

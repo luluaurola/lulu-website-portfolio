@@ -9,9 +9,9 @@
 
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PFQQNZLR"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +21,11 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Preload Pokemon Hero Companions for Instant Mobile Display -->
+    <link rel="preload" href="assets/image/pokemon/oshawot.png" as="image" type="image/png">
+    <link rel="preload" href="assets/image/pokemon/pikachu.png" as="image" type="image/png">
+    <link rel="preload" href="assets/image/pokemon/snorlax.png" as="image" type="image/png">
 </head>
 
 <body>
@@ -85,19 +90,19 @@
                 </p>
                 <a href="#about" class="btn-explore">LET’S EXPLORE!</a>
             </div>
-            <section class="hero-visual" tabindex="0"
-                aria-label="Karakter ilustrasi, arahkan kursor untuk berinteraksi">
-                <div class="avatar-backdrop"></div>
-                <div class="avatar-companions">
+            <button type="button" class="hero-visual" aria-pressed="false"
+                aria-label="Karakter ilustrasi, ketuk untuk memunculkan Pokemon">
+                <span class="avatar-backdrop"></span>
+                <span class="avatar-companions">
                     <img src="assets/image/pokemon/oshawot.png" alt="Oshawott"
-                        class="companion-pokemon companion-oshawott">
+                        class="companion-pokemon companion-oshawott" loading="eager" decoding="async">
                     <img src="assets/image/pokemon/pikachu.png" alt="Pikachu"
-                        class="companion-pokemon companion-pikachu">
+                        class="companion-pokemon companion-pikachu" loading="eager" decoding="async">
                     <img src="assets/image/pokemon/snorlax.png" alt="Snorlax"
-                        class="companion-pokemon companion-snorlax">
-                </div>
+                        class="companion-pokemon companion-snorlax" loading="eager" decoding="async">
+                </span>
                 <img src="assets/image/self.png" alt="Lulu's Avatar Illustration" class="avatar-img">
-                <div class="hero-speech-bubble" id="hero-speech-bubble" aria-hidden="true">
+                <span class="hero-speech-bubble" id="hero-speech-bubble" aria-hidden="true">
                     <svg class="hero-speech-svg" id="hero-speech-svg" viewBox="0 0 254 48" aria-hidden="true">
                         <path class="hero-speech-path" id="hero-speech-path"
                             d="M 15 11 L 24.5 11 L 32 1 L 39.5 11 L 239 11 A 14 14 0 0 1 253 25 L 253 33 A 14 14 0 0 1 239 47 L 15 47 A 14 14 0 0 1 1 33 L 1 25 A 14 14 0 0 1 15 11 Z"
@@ -105,10 +110,10 @@
                     </svg>
                     <span class="hero-speech-text">
                         <span class="hero-speech-hover">Psst, coba arahkan kursor ke aku!</span>
-                        <span class="hero-speech-touch">Ketuk aku!</span>
+                        <span class="hero-speech-touch">Psst, coba ketuk aku!</span>
                     </span>
-                </div>
-            </section>
+                </span>
+            </button>
         </section>
 
         <section class="section about-section" id="about">
@@ -340,7 +345,8 @@
                     <div class="skills-grid cols-3">
                         <div class="skill-card-wrapper" id="photoshop-card-wrapper">
                             <img src="assets/image/pokemon/oshawot.png" alt="Ilustrasi kepala Oshawott"
-                                class="skill-pokemon-oshawott skill-oshawott-mobile" id="skill-oshawott-mobile" aria-hidden="true">
+                                class="skill-pokemon-oshawott skill-oshawott-mobile" id="skill-oshawott-mobile"
+                                aria-hidden="true">
                             <div class="skill-card">
                                 <img src="assets/image/logo/photoshop.png" alt="Photoshop" class="skill-icon">
                                 <div class="skill-info">
@@ -360,7 +366,8 @@
 
                         <div class="skill-card-wrapper" id="indesign-card-wrapper">
                             <img src="assets/image/pokemon/oshawot.png" alt="Ilustrasi kepala Oshawott"
-                                class="skill-pokemon-oshawott skill-oshawott-desktop" id="skill-oshawott" aria-hidden="true">
+                                class="skill-pokemon-oshawott skill-oshawott-desktop" id="skill-oshawott"
+                                aria-hidden="true">
                             <div class="skill-card">
                                 <img src="assets/image/logo/indesign.png" alt="InDesign" class="skill-icon">
                                 <div class="skill-info">
@@ -437,8 +444,7 @@
                             </p>
                         </div>
 
-                        <button type="button" class="hobby-preview-bar" id="preview-cards-bar"
-                            aria-pressed="false"
+                        <button type="button" class="hobby-preview-bar" id="preview-cards-bar" aria-pressed="false"
                             aria-label="Preview 10 kartu yang bisa ditemukan">
                             <span>Preview</span>
                         </button>
@@ -504,41 +510,47 @@
                     <div class="hobby-card-content">
                         <h3 class="hobby-card-title">Susun &amp; Rakit</h3>
                         <p class="hobby-text">
-                            Selain mengoleksi kartu, aku juga suka merakit balok susun (Lego atau sejenisnya) dan menyusun puzzle. Rasanya puas banget waktu potongan-potongan kecil akhirnya jadi satu bentuk utuh!
+                            Selain mengoleksi kartu, aku juga suka merakit balok susun (Lego atau sejenisnya) dan
+                            menyusun puzzle. Rasanya puas banget waktu potongan-potongan kecil akhirnya jadi satu bentuk
+                            utuh!
                         </p>
 
                         <div class="puzzle-invite-box">
                             <h4 class="puzzle-invite-title">Ayo Susun!</h4>
                             <p class="puzzle-invite-text">
-                                Yuk, mulai tantang dirimu lewat permainan di bawah ini! Susun potongan puzzle satu per satu hingga membentuk gambar utuh dan temukan hasil akhirnya!
+                                Yuk, mulai tantang dirimu lewat permainan di bawah ini! Susun potongan puzzle satu per
+                                satu hingga membentuk gambar utuh dan temukan hasil akhirnya!
                             </p>
                         </div>
 
                         <div class="puzzle-game-area" id="puzzle-game-area">
-<div class="puzzle-level-bar" role="group" aria-label="Pilih Tingkat Kesulitan Puzzle">
-    <button type="button" class="puzzle-level-btn is-active" data-level="easy" aria-pressed="true">Easy (4×3)</button>
-    <button type="button" class="puzzle-level-btn" data-level="medium" aria-pressed="false">Medium (6×4)</button>
-    <button type="button" class="puzzle-level-btn" data-level="hard" aria-pressed="false">Hard (8×6)</button>
-</div>
+                            <div class="puzzle-level-bar" role="group" aria-label="Pilih Tingkat Kesulitan Puzzle">
+                                <button type="button" class="puzzle-level-btn is-active" data-level="easy"
+                                    aria-pressed="true">Easy (4×3)</button>
+                                <button type="button" class="puzzle-level-btn" data-level="medium"
+                                    aria-pressed="false">Medium (6×4)</button>
+                                <button type="button" class="puzzle-level-btn" data-level="hard"
+                                    aria-pressed="false">Hard (8×6)</button>
+                            </div>
 
-<div class="puzzle-stats-bar">
-    <div class="puzzle-stat-item">
-        <span class="puzzle-stat-label">Waktu</span>
-        <span class="puzzle-stat-value" id="puzzle-timer">00:00</span>
-    </div>
-    <div class="puzzle-stat-item">
-        <span class="puzzle-stat-label">Langkah</span>
-        <span class="puzzle-stat-value" id="puzzle-moves">0</span>
-    </div>
-    <div class="puzzle-stat-item">
-        <span class="puzzle-stat-label">Benar</span>
-        <span class="puzzle-stat-value" id="puzzle-progress">0 / 12</span>
-    </div>
-    <div class="puzzle-stat-item puzzle-stat-best">
-        <span class="puzzle-stat-label">Terbaik</span>
-        <span class="puzzle-stat-value puzzle-stat-best-val" id="puzzle-best">-</span>
-    </div>
-</div>
+                            <div class="puzzle-stats-bar">
+                                <div class="puzzle-stat-item">
+                                    <span class="puzzle-stat-label">Waktu</span>
+                                    <span class="puzzle-stat-value" id="puzzle-timer">00:00</span>
+                                </div>
+                                <div class="puzzle-stat-item">
+                                    <span class="puzzle-stat-label">Langkah</span>
+                                    <span class="puzzle-stat-value" id="puzzle-moves">0</span>
+                                </div>
+                                <div class="puzzle-stat-item">
+                                    <span class="puzzle-stat-label">Benar</span>
+                                    <span class="puzzle-stat-value" id="puzzle-progress">0 / 12</span>
+                                </div>
+                                <div class="puzzle-stat-item puzzle-stat-best">
+                                    <span class="puzzle-stat-label">Terbaik</span>
+                                    <span class="puzzle-stat-value puzzle-stat-best-val" id="puzzle-best">-</span>
+                                </div>
+                            </div>
 
                             <div class="puzzle-board-wrapper">
                                 <div class="puzzle-board" id="puzzle-board">
@@ -548,8 +560,10 @@
                                         <div class="puzzle-win-card">
                                             <span class="puzzle-win-badge">Selesai!</span>
                                             <h4 class="puzzle-win-title">Puzzle Selesai!</h4>
-                                            <p class="puzzle-win-summary" id="puzzle-win-summary">Waktu: 00:00 • Langkah: 0</p>
-                                            <button type="button" class="btn-hobby-action puzzle-btn-again" id="btn-puzzle-again">Main Lagi</button>
+                                            <p class="puzzle-win-summary" id="puzzle-win-summary">Waktu: 00:00 •
+                                                Langkah: 0</p>
+                                            <button type="button" class="btn-hobby-action puzzle-btn-again"
+                                                id="btn-puzzle-again">Main Lagi</button>
                                         </div>
                                     </div>
                                 </div>
@@ -557,14 +571,18 @@
 
                             <div class="puzzle-action-bar">
                                 <button type="button" class="puzzle-action-btn" id="btn-puzzle-reset">
-                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
                                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                                         <polyline points="3 3 3 8 8 8"></polyline>
                                     </svg>
                                     <span>Acak Ulang</span>
                                 </button>
                                 <button type="button" class="puzzle-action-btn" id="btn-puzzle-peek">
-                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                         <circle cx="12" cy="12" r="3"></circle>
                                     </svg>
@@ -828,8 +846,7 @@
                         <p class="contact-card-subtitle">Jangan malu untuk menulis pesan ke aku</p>
 
                         <div class="form-success-container" id="success-msg">
-                            <img src="assets/image/pokemon/oshawot.png" alt="Oshawott Tersenyum"
-                                class="success-oshawott-img">
+                            <img src="assets/image/self.png" alt="Foto Lulu" class="success-oshawott-img">
                             <h4 class="success-title">Terima kasih, pesanmu sudah masuk</h4>
                             <p class="success-subtitle">Aku akan segera membaca dan merespons pesanmu!</p>
                             <button type="button" class="btn-send-again" id="btn-send-again">Kirim Pesan Lain</button>
@@ -864,8 +881,6 @@
                                         value="Proyek Desain" tabindex="-1">
                                     <input type="radio" name="topic_radio" id="radio-menyapa" value="Menyapa"
                                         tabindex="-1">
-                                    <input type="radio" name="topic_radio" id="radio-main-game" value="Main Game"
-                                        tabindex="-1">
                                     <input type="radio" name="topic_radio" id="radio-lainnya" value="Lainnya"
                                         tabindex="-1">
                                 </div>
@@ -879,8 +894,6 @@
                                         <button type="button" class="topic-pill" data-topic="Menyapa">Menyapa</button>
                                     </div>
                                     <div class="topic-pills-row">
-                                        <button type="button" class="topic-pill" data-topic="Main Game">Main
-                                            Game</button>
                                         <button type="button" class="topic-pill" data-topic="Lainnya"
                                             id="pill-other">Lainnya</button>
                                         <input type="text" id="custom-topic-input" class="form-input topic-custom-input"
@@ -1072,24 +1085,28 @@
                 <div class="project-dialog-extra-row" id="project-dialog-extra-row">
                     <div class="project-dialog-keyword-box">
                         <h4 class="project-dialog-box-title">Keyword</h4>
-                        <p class="project-dialog-keyword-text" id="project-dialog-keyword-text">Typography, Typeface, Lato, Aleo, Book, Sans Serif, Serif</p>
+                        <p class="project-dialog-keyword-text" id="project-dialog-keyword-text">Typography, Typeface,
+                            Lato, Aleo, Book, Sans Serif, Serif</p>
                     </div>
                     <div class="project-dialog-connect-box">
                         <h4 class="project-dialog-box-title">Let's Connect!</h4>
                         <div class="project-dialog-connect-grid">
-                            <a href="https://www.linkedin.com/in/lulu-aurola-3a2255375/" target="_blank" rel="noopener noreferrer" class="project-dialog-connect-item">
+                            <a href="https://www.linkedin.com/in/lulu-aurola-3a2255375/" target="_blank"
+                                rel="noopener noreferrer" class="project-dialog-connect-item">
                                 <span class="connect-icon-wrap connect-icon-linkedin">
                                     <img src="assets/image/logo/linkedin.png" alt="LinkedIn" class="connect-icon-img">
                                 </span>
                                 <span class="connect-text">Lulu Aurola</span>
                             </a>
-                            <a href="https://wa.me/6281703312000" target="_blank" rel="noopener noreferrer" class="project-dialog-connect-item">
+                            <a href="https://wa.me/6281703312000" target="_blank" rel="noopener noreferrer"
+                                class="project-dialog-connect-item">
                                 <span class="connect-icon-wrap connect-icon-whatsapp">
                                     <img src="assets/image/logo/whatsapp.png" alt="WhatsApp" class="connect-icon-img">
                                 </span>
                                 <span class="connect-text">081703312000</span>
                             </a>
-                            <a href="https://www.instagram.com/luluaurola/" target="_blank" rel="noopener noreferrer" class="project-dialog-connect-item">
+                            <a href="https://www.instagram.com/luluaurola/" target="_blank" rel="noopener noreferrer"
+                                class="project-dialog-connect-item">
                                 <span class="connect-icon-wrap connect-icon-instagram">
                                     <img src="assets/image/logo/instagram.png" alt="Instagram" class="connect-icon-img">
                                 </span>
